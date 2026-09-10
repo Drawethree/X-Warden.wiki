@@ -8,15 +8,22 @@ Aliases: `/xwarden`, `/warden`, `/wd`.
 |---|---|---|
 | `/xwarden` | `xwarden.admin` | the hub menu |
 | `/xwarden resolve <id>` | `xwarden.admin` | mark one finding as handled so it leaves the flag list |
-| `/xwarden flags [module]` | `xwarden.admin` | everything flagged, worst first |
-| `/xwarden report <player>` | `xwarden.admin` | one screen: score, money, items, links, ledger |
-| `/xwarden watch <player>` | `+ xwarden.watch` | audit every payout of theirs, live |
+| `/xwarden flags [module] [--text]` | `xwarden.admin` | everything flagged, worst first |
+| `/xwarden report <player> [--text]` | `xwarden.admin` | one screen: score, money, items, links, ledger |
+| `/xwarden watch [player]` | `+ xwarden.watch` | audit every payout of theirs, live; no name lists who is watched |
 | `/xwarden audit <player>` | `+ xwarden.audit` | where their last payout came from, stage by stage |
 | `/xwarden scan` | `+ xwarden.scan` | sweep every inventory for duplicates now |
 | `/xwarden rollback <player> <time> [--apply]` | `+ xwarden.rollback` | balance reversal, dry-run by default |
 | `/xwarden links [player]` | `+ xwarden.links` | accounts that look related |
 | `/xwarden vl <player> [reset]` | `xwarden.admin` | violation levels |
+| `/xwarden resolve <id>` | `xwarden.admin` | mark one finding as handled |
+| `/xwarden resolve <player> all` | `xwarden.admin` | mark every open finding on a player as handled |
+| `/xwarden freeze <player> [duration]` | `+ xwarden.freeze` | hold a player still while you walk over |
 | `/xwarden unfreeze <player>` | `xwarden.admin` | release a frozen player |
+| `/xwarden frozen` | `+ xwarden.freeze` | who is frozen right now |
+| `/xwarden status` | `xwarden.admin` | what Warden can see on this server |
+| `/xwarden export <player> [days]` | `+ xwarden.export` | write the whole case to a file |
+| `/xwarden alerts [on\|off]` | *(the alerts node)* | quieten your own alerts |
 | `/xwarden calibrate [start\|status\|apply\|stop]` | `xwarden.admin` | measure the thresholds from your own players |
 | `/xwarden preset <name>` | `xwarden.admin` | switch preset and reload |
 | `/xwarden reload` | `xwarden.admin` | reload the configuration |
@@ -25,6 +32,14 @@ Aliases: `/xwarden`, `/warden`, `/wd`.
 
 > The `+` rows need **`xwarden.admin` as well as** the node shown. The extra nodes narrow what an
 > admin may do; they do not grant access on their own.
+
+`/xwarden alerts` needs only the alerts permission, not `xwarden.admin`: a moderator who hears
+findings should be able to quieten them without an owner taking the node away and remembering to
+give it back. The setting lasts until they log out.
+
+**`--text` on `flags` and `report`** prints the same thing as plain text instead of opening a menu.
+The console and anything driving the server from a web panel get it automatically, because a menu
+needs a screen to draw on.
 
 `/xwarden verify` deliberately needs no permission — it is what an ordinary player types to answer a
 verification challenge, and a frozen player can still run it.
@@ -40,6 +55,8 @@ verification challenge, and a frozen player can still run it.
 | `xwarden.scan` | op | sweep every inventory on demand |
 | `xwarden.rollback` | op | preview and apply a balance reversal |
 | `xwarden.links` | op | view accounts that look related |
+| `xwarden.freeze` | op | hold a player still, and see who is frozen |
+| `xwarden.export` | op | write a case file on one player to disk |
 | `xwarden.bypass` | **false** | exempt from every check |
 | `xwarden.bypass.<module>` | **false** | exempt from one module: `economy`, `integrity`, `automation`, `network` |
 
@@ -65,7 +82,7 @@ Each check has an `action` in `warden.yml`, and every statistical check ships on
 | `LOG` | recorded and visible in `/xwarden flags`; nothing reaches chat |
 | `ALERT` | staff holding `xwarden.alerts` are told, with a click-to-investigate link |
 | `COMMAND` | runs the `commands:` list for that check, with `%player%` and `%uuid%` substituted |
-| `FREEZE` | holds the player in place. Released by `/xwarden unfreeze`, by quitting, or by `actions.freeze-minutes` |
+| `FREEZE` | holds the player in place. Released by `/xwarden unfreeze`, by quitting, or by `actions.freeze-minutes` (which now ships in `warden.yml`) |
 | `KICK` | removes them, with the check id in the reason |
 | `BAN` | bans them |
 

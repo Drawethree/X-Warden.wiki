@@ -2,6 +2,9 @@
 
 ### Nothing is appearing in chat
 
+**Run `/xwarden status` first.** It answers all three of the questions below at once, and it works
+from the console as well as in game.
+
 Three things, in order:
 
 1. **Does anybody hold `xwarden.alerts`?** It defaults to op, so a non-op moderator rank has to be
@@ -12,6 +15,12 @@ Three things, in order:
    being broken while you test it.
 3. **Has the check reached its violation threshold?** Statistical checks log until the level builds.
    `/xwarden flags` shows everything, including what never reached chat.
+4. **Have you quietened them yourself?** `/xwarden alerts` toggles your own alerts, and `status`
+   says which way it is set.
+
+Note that violation levels are kept for as long as the server is up and are **not** persisted. A
+restart puts everybody back to zero, which is worth knowing if you run a check with a high
+`vl-threshold` on a server that restarts nightly.
 
 ### A duplicate was found but nobody was reported
 
@@ -47,6 +56,25 @@ X-Prison or Vault, and the full economy feature set needs X-Prison. See [Home](H
 ### Does it support Folia?
 
 No. `folia-supported: false` is declared rather than left to fail at runtime.
+
+### Discord stopped receiving anything
+
+Warden throttles repeat posts about the same player and the same check for `webhook.throttle-seconds`
+(30 by default), because Discord rate-limits each webhook and one determined macro used to be enough
+to reach that limit — at which point *nothing* gets through, not just the repeats.
+
+It also only posts findings at `webhook.min-action` or above, `ALERT` by default. A finding whose
+action was downgraded to `LOG` because the violation level is not there yet no longer reaches
+Discord, which matches what your staff see in chat.
+
+And the url has to be `https://`. Anything else is refused rather than sent in the clear; the console
+says so once, and `/xwarden status` says so every time.
+
+### How do I keep a case after the flag is pruned?
+
+`/xwarden export <player> [days]` writes the whole thing — findings with their readings, the ledger
+window, linked accounts, violation levels — to a plain text file in `plugins/X-Warden/reports/`.
+Flags are deleted on `violation-retention-days`; a case you have to argue over usually outlives that.
 
 ### Does it phone home?
 

@@ -43,3 +43,11 @@ The menu shows each pair with its confidence and which signals fired. Two accoun
 connection **and** paying each other **and** mining identically is a very different story from two
 accounts that share a house — the signal list is what tells them apart, and it is why the list is
 shown rather than just a number.
+
+A pair that crosses `min-confidence` is also written into `/xwarden flags` once, so there is a record
+with a date on it and the guidance panel can be read. It is recorded through a path that **cannot
+act**: there is no `action`, no `vl-threshold` and no `vl-decay` in this check's block, because there
+is no setting to raise. Adding one would mean banning somebody for who else uses their connection.
+
+That is a stronger promise than a default of `LOG` — an owner can change a default. The test suite
+pins it: a finding recorded this way never reaches the action executor, whatever is configured.

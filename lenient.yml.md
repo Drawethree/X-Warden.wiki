@@ -42,13 +42,27 @@ modules:
     score-threshold: 75
     sustained-windows: 5
     min-samples-for-score: 150
+    signal-alerts:
+      interval-variance: 0.98
+      periodicity: 0.95
     checks:
       composite-score:
         sensitivity: 1.6
         min-samples: 150
-        vl-threshold: 6.0
-      challenge-failed:
         vl-threshold: 4.0
+      # Three ignored prompts rather than one. Worth 0.85 each and they do not
+      # decay, so this is reached by repetition instead of never.
+      challenge-failed:
+        vl-threshold: 2.5
+      # Two separate mining sessions over the ceiling rather than one.
+      break-speed:
+        vl-threshold: 1.9
+      interval-variance:
+        min-samples: 150
+        vl-threshold: 1.9
+      periodicity:
+        min-samples: 150
+        vl-threshold: 1.9
   network:
     min-confidence: 75
 ```

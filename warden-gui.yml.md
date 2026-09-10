@@ -77,20 +77,6 @@ menus:
   inbox:
     title: "<dark_red>Warden <dark_gray>| <gray>Flags (%filter%)"
     rows: 6
-    # Drawn instead of the rows when there is nothing to show. A fresh install
-    # would otherwise open on a box of grey glass with no explanation.
-    empty:
-      material: PAPER
-      slot: 22
-      name: "<green>Nothing flagged"
-      lore:
-        - "<gray>Warden has raised no findings"
-        - "<gray>under this filter."
-        - ""
-        - "<dark_gray>On a new install several checks stay"
-        - "<dark_gray>quiet for the first day while they"
-        - "<dark_gray>gather enough data to have an opinion."
-
     flag-slots:
       - 10
       - 11
@@ -114,6 +100,19 @@ menus:
       - 33
       - 34
     items:
+      # Drawn instead of the rows when there is nothing to show. A fresh install
+      # would otherwise open on a box of grey glass with no explanation.
+      empty:
+        material: PAPER
+        slot: 22
+        name: "<green>Nothing flagged"
+        lore:
+          - "<gray>Warden has raised no findings"
+          - "<gray>under this filter."
+          - ""
+          - "<dark_gray>On a new install several checks stay"
+          - "<dark_gray>quiet for the first day while they"
+          - "<dark_gray>gather enough data to have an opinion."
       filler:
         enabled: true
         material: GRAY_STAINED_GLASS_PANE
@@ -129,7 +128,7 @@ menus:
           - ""
           - "%entries%"
           - ""
-          - "<dark_gray>%severity% - %confidence%% sure - %time%"
+          - "<dark_gray>#%id% - %severity% - %confidence%% sure - %time%"
           - "<dark_gray>Warden did: %action%"
           - "%resolved%"
           - ""
@@ -152,6 +151,14 @@ menus:
           - "<gray>staff can work through what is left."
           - ""
           - "<yellow>Click to show or hide them."
+      # Worst first is the default, but somebody clearing a backlog wants the newest
+      # first and somebody investigating one person wants their rows together.
+      sort:
+        material: COMPARATOR
+        slot: 46
+        name: "<gray>Order: <white>%sort%"
+        lore:
+          - "<yellow>Click to change the order."
       previous-page:
         material: ARROW
         slot: 45
@@ -222,6 +229,32 @@ menus:
           - "<gray>Sets every level for this player"
           - "<gray>back to zero. The flags themselves"
           - "<gray>stay in the history."
+      freeze:
+        material: PACKED_ICE
+        slot: 35
+        name: "<aqua>%freeze_verb% %player%"
+        lore:
+          - "<gray>%freeze_state%"
+          - ""
+          - "<gray>Holds them where they are so you can"
+          - "<gray>look before they walk off."
+          - ""
+          - "<dark_gray>A freeze also ends when they quit."
+          - ""
+          - "<yellow>Click to freeze or release."
+      resolve-all:
+        material: LIME_CONCRETE
+        slot: 37
+        name: "<green>Mark everything handled"
+        lore:
+          - "<gray>Open findings: <white>%open%"
+          - ""
+          - "<gray>Takes every open finding on this player"
+          - "<gray>out of the flag list at once."
+          - ""
+          - "<gray>They stay in the player's history."
+          - ""
+          - "<yellow>Click once to check, again to confirm."
       back:
         material: BARRIER
         slot: 49
@@ -242,6 +275,8 @@ menus:
         name: "%severity_colour%%severity_symbol% <white>%player% <dark_gray>| <gray>%check%"
         lore:
           - "%entries%"
+          - ""
+          - "<dark_gray>Flag #%id%  <dark_gray>/xwarden resolve %id%"
       readings:
         material: SPYGLASS
         # custom_model_data: 1002
@@ -283,6 +318,23 @@ menus:
           - "<gray>a minute before deciding."
           - ""
           - "<yellow>Click to teleport."
+      # Holds them still while you walk over. A freeze ends when they quit and
+      # after actions.freeze-minutes, and it is not a punishment.
+      freeze:
+        material: PACKED_ICE
+        # custom_model_data: 1010
+        slot: 37
+        name: "<aqua>%freeze_verb% %player%"
+        lore:
+          - "<gray>%freeze_state%"
+          - ""
+          - "<gray>Holds them where they are so you can"
+          - "<gray>look before they walk off. They can"
+          - "<gray>still answer a verification prompt."
+          - ""
+          - "<dark_gray>A freeze also ends when they quit."
+          - ""
+          - "<yellow>Click to freeze or release."
       watch:
         material: ENDER_EYE
         # custom_model_data: 1006
@@ -321,6 +373,20 @@ menus:
           - "<gray>The findings themselves stay in the history."
           - ""
           - "<yellow>Click to clear."
+      # Stepping through the list without going back to it every time. Both are
+      # hidden at the ends of the list.
+      previous-flag:
+        material: SPECTRAL_ARROW
+        slot: 43
+        name: "<gray>Previous finding <dark_gray>(%position% of %total%)"
+        lore:
+          - "<yellow>Click for the one above this in the list."
+      next-flag:
+        material: SPECTRAL_ARROW
+        slot: 44
+        name: "<gray>Next finding <dark_gray>(%position% of %total%)"
+        lore:
+          - "<yellow>Click for the one below this in the list."
       back:
         material: BARRIER
         # custom_model_data: 1008
@@ -333,88 +399,80 @@ menus:
     title: "<dark_red>Warden <dark_gray>| <gray>%player%'s money"
     rows: 5
     currency-slots: [10, 11, 12, 13, 14, 15, 16, 19, 20, 21, 22, 23, 24, 25]
-    filler:
-      enabled: true
-      material: GRAY_STAINED_GLASS_PANE
-    currency:
-      material: GOLD_INGOT
-      name: "<gold>%currency%"
-      lore:
-        - "<gray>Violation level: <white>%level%"
-        - ""
-        - "<gray>In the last hour:"
-        - "<gray>  In: <green>+%credited%"
-        - "<gray>  Out: <red>-%debited%"
-        - "<gray>  Net: <white>%net%"
-        - "<dark_gray>  %entries% transactions"
-        - ""
-        - "<yellow>Click for detail"
-    summary:
-      material: BOOK
-      slot: 40
-      name: "<red>Across all currencies"
-      lore:
-        - "<gray>Currencies seen: <white>%currencies%"
-        - "<gray>Total violation level: <white>%vl%"
-        - ""
-        - "<dark_gray>Levels are counted per currency, so"
-        - "<dark_gray>laundering tokens does not build a"
-        - "<dark_gray>level against money earned honestly."
-    empty:
-      material: PAPER
-      slot: 22
-      name: "<green>No money movement"
-      lore:
-        - "<gray>Nothing has moved and nothing has"
-        - "<gray>been flagged in the last hour."
-    back:
-      material: ARROW
-      slot: 36
-      name: "<gray>Back"
+    items:
+      filler:
+        enabled: true
+        material: GRAY_STAINED_GLASS_PANE
+      currency:
+        material: GOLD_INGOT
+        name: "<gold>%currency%"
+        lore:
+          - "<gray>Violation level: <white>%level%"
+          - ""
+          - "<gray>In the last hour:"
+          - "<gray>  In: <green>+%credited%"
+          - "<gray>  Out: <red>-%debited%"
+          - "<gray>  Net: <white>%net%"
+          - "<dark_gray>  %entries% transactions"
+          - ""
+          - "<yellow>Click for detail"
+      summary:
+        material: BOOK
+        slot: 40
+        name: "<red>Across all currencies"
+        lore:
+          - "<gray>Currencies seen: <white>%currencies%"
+          - "<gray>Total violation level: <white>%vl%"
+          - ""
+          - "<dark_gray>Levels are counted per currency, so"
+          - "<dark_gray>laundering tokens does not build a"
+          - "<dark_gray>level against money earned honestly."
+      empty:
+        material: PAPER
+        slot: 22
+        name: "<green>No money movement"
+        lore:
+          - "<gray>Nothing has moved and nothing has"
+          - "<gray>been flagged in the last hour."
+      back:
+        material: ARROW
+        slot: 36
+        name: "<gray>Back"
 
   # One currency on its own.
   currency-detail:
     title: "<dark_red>Warden <dark_gray>| <gray>%currency%"
     rows: 5
-    filler:
-      enabled: true
-      material: GRAY_STAINED_GLASS_PANE
-    ledger:
-      material: PAPER
-      slot: 11
-      name: "<red>Transactions"
-      lore:
-        - "<gray>The last hour of <white>%currency%</white>."
-    flags:
-      material: REDSTONE
-      slot: 13
-      name: "<red>Findings"
-      lore:
-        - "<gray>Flagged against <white>%currency%</white>."
-    levels:
-      material: BLAZE_POWDER
-      slot: 15
-      name: "<red>Violation level: <white>%vl%"
-      lore:
-        - "<gray>Per check, for this currency only."
-    back:
-      material: ARROW
-      slot: 36
-      name: "<gray>Back"
+    items:
+      filler:
+        enabled: true
+        material: GRAY_STAINED_GLASS_PANE
+      ledger:
+        material: PAPER
+        slot: 11
+        name: "<red>Transactions"
+        lore:
+          - "<gray>The last hour of <white>%currency%</white>."
+      flags:
+        material: REDSTONE
+        slot: 13
+        name: "<red>Findings"
+        lore:
+          - "<gray>Flagged against <white>%currency%</white>."
+      levels:
+        material: BLAZE_POWDER
+        slot: 15
+        name: "<red>Violation level: <white>%vl%"
+        lore:
+          - "<gray>Per check, for this currency only."
+      back:
+        material: ARROW
+        slot: 36
+        name: "<gray>Back"
 
   links:
     title: "<dark_red>Warden <dark_gray>| <gray>Linked accounts"
     rows: 6
-    empty:
-      material: PAPER
-      slot: 22
-      name: "<green>No linked accounts"
-      lore:
-        - "<gray>Nothing has correlated above the"
-        - "<gray>confidence floor in warden.yml."
-        - ""
-        - "<dark_gray>Warden never acts on this by itself."
-
     link-slots:
       - 10
       - 11
@@ -438,6 +496,15 @@ menus:
       - 33
       - 34
     items:
+      empty:
+        material: PAPER
+        slot: 22
+        name: "<green>No linked accounts"
+        lore:
+          - "<gray>Nothing has correlated above the"
+          - "<gray>confidence floor in warden.yml."
+          - ""
+          - "<dark_gray>Warden never acts on this by itself."
       filler:
         enabled: true
         material: GRAY_STAINED_GLASS_PANE

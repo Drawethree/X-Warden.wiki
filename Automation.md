@@ -30,11 +30,46 @@ pickaxe — it is a client asking for more breaks than the server can serve.
 
 Because that is a fact rather than a statistical hint, it reports as its own check (`break-speed`)
 at full confidence instead of nudging an average, and its weight in the composite ships at `0.0`.
-Raise the weight if you want it to count towards the score as well. It is reported once per mining
-session; the first reading already proves it.
+Raise the weight if you want it to count towards the score as well.
+
+It is reported again every `repeat-windows` for as long as the rate stays over the ceiling — every
+analysis window by default. It was previously reported once per mining session, and a session only
+ends after `idle-reset-seconds` without a break, so a player who simply kept mining was reported once
+however long they carried on.
 
 Check your TPS before acting on one: a server catching up after a lag spike delivers breaks in
 bursts.
+
+## When one signal is enough
+
+The composite is a weighted average, so a single signal at its maximum only ever contributes its own
+weight — and the heaviest of them is `0.30`, which is 30 of 100 against a threshold of 60. A player
+who is perfectly machine-like on one measure and ordinary on every other can never reach it.
+
+Two signals are decisive enough to be worth a flag on their own, and each raises its own check once
+it holds at or above its cutoff for `sustained-windows` in a row, whatever the average says, and
+again every `repeat-windows` for as long as it is still being held:
+
+| Check | Signal | Default cutoff |
+|---|---|---|
+| `interval-variance` | Timing variation — every gap between breaks the same length | `0.95` |
+| `periodicity` | Repeating pattern — a fixed cycle in the timing | `0.90` |
+
+```yaml
+modules:
+  automation:
+    signal-alerts:
+      interval-variance: 0.95
+      periodicity: 0.90
+```
+
+Set either to `0` to switch it off. Camera movement, session continuity and movement repetition are
+deliberately absent: alone, each describes a 1x1 tunnel miner or a focused grinder as readily as a
+macro, and they are only worth acting on when the other signals agree — which is what the composite
+is for.
+
+Both checks are still subject to [the tick floor](#the-tick-floor). A player breaking at server tick
+speed has no timing to measure, so neither signal is read and neither can flag.
 
 ## The tick floor
 
@@ -83,10 +118,29 @@ modules:
     min-samples-for-score: 60     # no score at all below this
     score-threshold: 60           # the composite that counts as suspicious
     sustained-windows: 3          # consecutive windows above it before anything is reported
+    repeat-windows: 1             # how often break speed and the per-signal checks report again
     analysis-interval-seconds: 30
     idle-reset-seconds: 300       # a gap this long ends the session and clears the samples
     tick-floor-millis: 55
     max-breaks-per-second: 25.0   # a rate above this is reported as its own check
+    signal-alerts:                # a signal decisive enough to flag on its own
+      interval-variance: 0.95
+      periodicity: 0.90
 ```
+
+### Violation levels that can actually be reached
+
+A check contributes `confidence / 100` to its violation level and loses `vl-decay` **every minute**.
+A check that gains less per finding than it loses between findings can never reach its action, so it
+detects what it was built for and then downgrades itself to a log line.
+
+That is why the two automation checks reporting a *fact* rather than a trend act on their first
+reading — `break-speed` at `vl-threshold: 0.9` and `challenge-failed` at `0.8`, both with
+`vl-decay: 0.0`. Break speed is reported once per mining session and a new session needs five idle
+minutes; an unanswered prompt cannot repeat until its cooldown expires. Anything higher is never
+reached by either of them.
+
+The composite is the opposite case and stays cumulative: `vl-threshold: 2.0` against `vl-decay: 0.1`,
+which is about four reports, or roughly six minutes of unbroken machine-like mining.
 
 Every threshold has a written note in `warden.yml` saying what a false positive on it looks like.

@@ -16,7 +16,8 @@
 #                  change anything else.
 #    min-samples   how much data the check needs before it is allowed to have an
 #                  opinion. A check below its minimum is silent, not lenient.
-#    action        LOG, ALERT, COMMAND, KICK or BAN. See "actions" below.
+#    action        LOG, ALERT, COMMAND, FREEZE, KICK or BAN. See "actions"
+#                  below.
 #    vl-threshold  how much violation level has to build up before the action
 #                  fires. Until then the check only logs.
 #    vl-decay      how much violation level drains away per minute.
@@ -89,6 +90,31 @@ storage:
 violation-retention-days: 60
 
 # -----------------------------------------------------------------------------
+#  Actions
+# -----------------------------------------------------------------------------
+#  What each action a check can take actually does:
+#
+#    LOG      recorded and visible in /xwarden flags; nothing reaches chat
+#    ALERT    staff holding xwarden.alerts are told, with a click to investigate
+#    COMMAND  runs that check's commands: list, with %player% and %uuid% filled
+#    FREEZE   holds the player still until staff release them
+#    KICK     removes them, with the check id in the reason
+#    BAN      bans them
+#
+#  An action only fires once the check's vl-threshold is reached. Until then it
+#  logs. Every statistical check ships on ALERT.
+actions:
+  # How long a FREEZE lasts before it ends by itself, in minutes.
+  #
+  # A freeze only staff can lift strands the player when nobody is on to lift
+  # it, and a frozen player cannot run a command to ask. Set it to 0 to freeze
+  # until somebody runs /xwarden unfreeze.
+  #
+  # A freeze is also released by quitting: it holds somebody still while a
+  # moderator walks over, it is not a punishment that follows them.
+  freeze-minutes: 10
+
+# -----------------------------------------------------------------------------
 #  Alerts
 # -----------------------------------------------------------------------------
 alerts:
@@ -100,9 +126,19 @@ alerts:
   # Repeat alerts for the same player and the same check are suppressed for this
   # long, so one determined macro does not bury every other finding.
   throttle-seconds: 5
+  # The sound a flag plays to staff. Every check shares this one on purpose:
+  # staff learn a single cue and know a finding landed without reading chat
+  # first. Any check below can set its own "sound:" to break out of it, and a
+  # blank one there means it uses this.
+  #
+  # Any sound name your server version knows. An unknown name is reported once
+  # in the console; the alert is still sent, just silently.
   sound:
     enabled: true
-    name: BLOCK_NOTE_BLOCK_PLING
+    name: BLOCK_BELL_USE
+    volume: 1.0
+    # 0.5 to 2.0. Higher cuts through a busy server better.
+    pitch: 1.0
 
 # -----------------------------------------------------------------------------
 #  File logging
@@ -133,15 +169,44 @@ logging:
 # -----------------------------------------------------------------------------
 #  Discord webhook
 # -----------------------------------------------------------------------------
+#
+#  The url must be an https:// address. Anything else is refused rather than sent
+#  in the clear, and Warden says so in the console once.
 #  Leave the url empty to keep this off. Only high-severity findings are sent.
 webhook:
   enabled: false
   url: ""
   min-confidence: 80
+  # The least serious action worth posting: LOG, ALERT, COMMAND, FREEZE, KICK or
+  # BAN. LOG posts everything Warden records, which on a busy server is a great
+  # deal - ALERT is the same set your staff already see in chat.
+  min-action: ALERT
+  # Which modules to post. Empty means all of them.
+  modules: []
+  #  - integrity
+  #  - economy
+  # Repeat posts about the same player and the same check are suppressed for this
+  # long. Discord rate-limits each webhook, and one determined macro is enough to
+  # reach that limit - at which point nothing gets through, not just the repeats.
+  # Set it to 0 to post every finding.
+  throttle-seconds: 30
   timeout-millis: 5000
+  # A single summary post instead of, or as well as, one per finding. Nothing is
+  # sent for a window in which nothing was found - a daily zero teaches people to
+  # ignore the channel.
+  digest:
+    enabled: false
+    interval-minutes: 1440
+    title: "X-Warden: the last %hours%h"
   embed:
+    # %player% %uuid% %module% %check% %scope% %confidence% %vl% %action%
+    # %severity% %id% %time% %summary%
     title: "X-Warden flag: %check%"
     description: "**Player:** %player%\n**Module:** %module%\n**Confidence:** %confidence%%\n**Action:** %action%\n\n%summary%"
+    # Attach the measurements themselves as embed fields, each next to what an
+    # ordinary player looks like on the same one. Without this Discord gets the
+    # headline and staff have to open the game to see why.
+    include-readings: true
     # Decimal, not hex. 15158332 is red.
     colour: 15158332
 
@@ -343,6 +408,8 @@ modules:
         action: ALERT
         vl-threshold: 1.0
         vl-decay: 0.0
+        # Blank uses the shared alerts.sound.name.
+        sound: ""
 
       # A payout that starts positive and is credited as zero without being
       # cancelled. That is what a NaN looks like after the core has converted it
@@ -354,6 +421,8 @@ modules:
         action: ALERT
         vl-threshold: 1.0
         vl-decay: 0.0
+        # Blank uses the shared alerts.sound.name.
+        sound: ""
 
       # A single payout multiplied further than multiplier-ceiling allows.
       #
@@ -367,6 +436,8 @@ modules:
         action: ALERT
         vl-threshold: 3.0
         vl-decay: 0.5
+        # Blank uses the shared alerts.sound.name.
+        sound: ""
 
       # Income per block far above what the same block pays everybody else right
       # now. Measured against the live server distribution, not a fixed number,
@@ -380,6 +451,8 @@ modules:
         action: ALERT
         vl-threshold: 4.0
         vl-decay: 0.4
+        # Blank uses the shared alerts.sound.name.
+        sound: ""
 
       # Earning more in fifteen minutes than nearly everyone else on the server.
       #
@@ -392,6 +465,8 @@ modules:
         action: ALERT
         vl-threshold: 4.0
         vl-decay: 0.4
+        # Blank uses the shared alerts.sound.name.
+        sound: ""
 
       # Money moving in a circle and returning to where it started, which is
       # either an exploit being laundered or an alt farm consolidating.
@@ -405,6 +480,8 @@ modules:
         action: ALERT
         vl-threshold: 3.0
         vl-decay: 0.3
+        # Blank uses the shared alerts.sound.name.
+        sound: ""
 
       # A gain larger than the player's entire recorded history before it.
       #
@@ -418,6 +495,8 @@ modules:
         action: ALERT
         vl-threshold: 2.0
         vl-decay: 0.2
+        # Blank uses the shared alerts.sound.name.
+        sound: ""
 
   # ---------------------------------------------------------------------------
   #  INTEGRITY - item identity, duplicate detection, circulation
@@ -517,6 +596,8 @@ modules:
         # would fall short and quietly downgrade itself to LOG.
         vl-threshold: 0.9
         vl-decay: 0.0
+        # Blank uses the shared alerts.sound.name.
+        sound: ""
         commands: []
         #  - "warn %player% Duplicate item detected"
 
@@ -534,6 +615,8 @@ modules:
         action: LOG
         vl-threshold: 2.0
         vl-decay: 0.1
+        # Blank uses the shared alerts.sound.name.
+        sound: ""
 
   # ---------------------------------------------------------------------------
   #  AUTOMATION - autoclickers, macros, AFK mining
@@ -660,6 +743,20 @@ modules:
     # reported. One window is never enough: a person mining one flat stretch is a
     # person concentrating. A machine is still flat three windows later.
     sustained-windows: 3
+    # How often break speed and the per-signal checks below report again while
+    # the player is still doing it, counted in analysis windows. 1 means every
+    # window - at analysis-interval-seconds: 30 that is a row every 30 seconds
+    # for as long as it continues.
+    #
+    # Break speed used to be reported once per mining session, and a session
+    # only ends after idle-reset-seconds without a break, so somebody who simply
+    # kept going was reported once however long they carried on.
+    #
+    # Raise this if a determined exploiter buries the rest of your inbox. Note
+    # that these checks ship with vl-decay: 0.0, so every repeat adds to the
+    # violation level permanently - which is what makes escalating their action
+    # beyond ALERT possible, and worth thinking about before you do.
+    repeat-windows: 1
 
     periodicity:
       min-lag: 2
@@ -689,6 +786,31 @@ modules:
       # weight only if you want it to count towards the composite as well.
       break-speed: 0.0
 
+    # WHEN ONE SIGNAL IS ENOUGH ON ITS OWN
+    #
+    # The composite above is an average, so one signal at its maximum only
+    # carries its own weight - the heaviest is 0.30, which is 30 of 100 against
+    # a threshold of 60. A player who is perfectly machine-like on one measure
+    # and ordinary on the rest can never reach it.
+    #
+    # A signal listed here raises its own flag once it holds at or above this
+    # value for sustained-windows in a row, whatever the composite says, and
+    # again every repeat-windows for as long as it is still being held. Set one
+    # to 0 to switch it off.
+    #
+    # Only the two signals that are decisive alone are listed. Camera movement,
+    # session continuity and movement repetition are deliberately absent: each
+    # describes a 1x1 tunnel miner or a focused grinder as readily as a macro,
+    # and they are only worth acting on when the other signals agree - which is
+    # what the composite is for.
+    signal-alerts:
+      # Every gap between breaks the same length. Above 0.95 means the timing
+      # barely varies at all, which a hand does not do over hundreds of blocks.
+      interval-variance: 0.95
+      # A fixed cycle in the timing. This is the macro that randomises inside a
+      # loop, and the loop is the tell.
+      periodicity: 0.90
+
     challenge:
       # On a sustained high score, send the player a code they have to type back.
       # Not answering is strong evidence and requires no accusation.
@@ -714,8 +836,15 @@ modules:
         sensitivity: 1.0
         min-samples: 60
         action: ALERT
-        vl-threshold: 3.0
-        vl-decay: 0.5
+        # A report is worth confidence/100, and one only lands every third
+        # window. Decay is per minute, so the old 3.0 against 0.5 drained
+        # faster than sustained flagging could fill it: below 83 confidence it
+        # could never be reached at all. Four reports now alert, about six
+        # minutes of unbroken machine-like mining.
+        vl-threshold: 2.0
+        vl-decay: 0.1
+        # Blank uses the shared alerts.sound.name.
+        sound: ""
         commands: []
 
       # A verification prompt that went unanswered.
@@ -727,13 +856,19 @@ modules:
         sensitivity: 1.0
         min-samples: 1
         action: ALERT
-        vl-threshold: 2.0
-        vl-decay: 0.5
+        # An unanswered prompt is worth 0.85 and the next one cannot come for
+        # challenge.cooldown-minutes, so anything above that never accumulated
+        # and staff were never told. One ignored prompt alerts; it is an alert,
+        # not a punishment, and a moderator still decides.
+        vl-threshold: 0.8
+        vl-decay: 0.0
+        # Blank uses the shared alerts.sound.name.
+        sound: ""
 
       # Swinging faster than max-breaks-per-second above.
       #
-      # Reported once per mining session rather than every window, because the
-      # first reading already proves it.
+      # Reported again every repeat-windows for as long as the rate stays over
+      # the ceiling.
       #
       # FALSE POSITIVE: a server running far below 20 TPS can deliver breaks in
       # bursts once it catches up. Check your TPS before acting on this one.
@@ -742,8 +877,45 @@ modules:
         sensitivity: 1.0
         min-samples: 1
         action: ALERT
-        vl-threshold: 2.0
-        vl-decay: 0.5
+        # Reported once per mining session and worth 0.95, so a threshold of
+        # 2.0 needed three sessions - while decay cleared the level during the
+        # five idle minutes a new session needs. It could never fire. The first
+        # proven reading alerts, in the same way a duplicated item does.
+        vl-threshold: 0.9
+        vl-decay: 0.0
+        # Blank uses the shared alerts.sound.name.
+        sound: ""
+
+      # Timing variation on its own, at signal-alerts.interval-variance.
+      #
+      # FALSE POSITIVE: a very stable connection mining one uniform block type
+      # varies less than most. Read the camera and movement rows in
+      # /xwarden report before acting - if those look human, this is a person
+      # on a good connection.
+      interval-variance:
+        enabled: true
+        sensitivity: 1.0
+        min-samples: 60
+        action: ALERT
+        vl-threshold: 0.9
+        vl-decay: 0.0
+        commands: []
+        sound: ""
+
+      # A repeating cycle in the timing, at signal-alerts.periodicity.
+      #
+      # FALSE POSITIVE: a mine that resets on a fixed timer gives everybody
+      # mining it a cycle of the same length. Check whether several players
+      # share the same lag before acting on one of them.
+      periodicity:
+        enabled: true
+        sensitivity: 1.0
+        min-samples: 60
+        action: ALERT
+        vl-threshold: 0.9
+        vl-decay: 0.0
+        commands: []
+        sound: ""
 
   # ---------------------------------------------------------------------------
   #  NETWORK - linked accounts
@@ -789,11 +961,16 @@ modules:
       automation: 0.15
 
     checks:
+      # Pairs above min-confidence are written into /xwarden flags so there is a
+      # record with a date on it, and so the guidance panel can be read.
+      #
+      # There is deliberately no action, no vl-threshold and no vl-decay here.
+      # This module reports through a path that cannot act on anybody, so there
+      # is no setting to raise: adding one would mean banning somebody for who
+      # else uses their connection.
       linked-accounts:
         enabled: true
         sensitivity: 1.0
-        min-samples: 1
-        action: LOG
-        vl-threshold: 999.0
-        vl-decay: 0.0
+        # Blank uses the shared alerts.sound.name.
+        sound: ""
 ```

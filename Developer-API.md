@@ -6,9 +6,11 @@ Compile against X-Warden at `provided` scope and guard for its absence — most 
 it installed:
 
 ```java
-XWardenAPI.find().ifPresent(warden -> warden.report(
-        player.getUniqueId(), "economy", "mygame:impossible-win", 80,
-        Map.of("Wagered", "1000", "Returned", "9999999")));
+XWardenAPI.find().ifPresent(warden -> {
+    warden.registerCheck("economy", "mygame-impossible-win");   // once, on enable
+    warden.report(player.getUniqueId(), "economy", "mygame-impossible-win", 80,
+            Map.of("Wagered", "1000", "Returned", "9999999"));
+});
 ```
 
 `find()` returns empty when X-Warden is missing, disabled or still starting. `getInstance()` throws
@@ -23,13 +25,53 @@ instead, if you would rather fail loudly.
 
 | Method | For |
 |---|---|
+| `registerCheck(moduleId, checkId)` | telling Warden a check id of yours exists |
 | `report(player, moduleId, checkId, confidence, evidence)` | something you detected about a player |
 | `reportBug(source, detail)` | a **defect** — reaches staff as a bug notice, never touches a violation level |
 
-The check id must exist in `warden.yml` under the module you are reporting into, otherwise the report
-is discarded. So is any report about a player holding a bypass permission.
+**Register your check ids first.** Warden resolves a check id against a fixed list, so anything it
+does not recognise is treated as switched off and the report is discarded. Call `registerCheck` once
+on enable, before your first `report`. It returns `false` if the module id is not one of Warden's own
+— `economy`, `integrity`, `automation` or `network`.
+
+A registered check picks up whatever the owner has written under
+`modules.<module>.checks.<check>` in `warden.yml`, and Warden's ordinary defaults where they have
+written nothing: **enabled, on `ALERT`**. An addon therefore cannot ship a check that punishes on its
+own — only the server owner can raise it. Registrations survive `/xwarden reload`.
+
+Keep your ids lowercase and hyphenated, and distinctive enough not to collide with another addon's.
+
+A report is also discarded when the player holds a bypass permission, or when another plugin cancels
+`WardenViolationEvent`.
 
 `confidence` is 0–100 and means *how sure you are*, not *how bad it is*.
+
+## Events
+
+Warden fires two Bukkit events, so you do not have to poll.
+
+| Event | When | Cancellable |
+|---|---|:--:|
+| `WardenViolationEvent` | a check has decided to report somebody, before anything is stored or acted on | **yes** |
+| `WardenFlagResolvedEvent` | a staff member marked one finding as handled | no |
+
+Cancelling `WardenViolationEvent` discards the finding **entirely** — no row in the flag list, no
+violation level, no action. It is the same outcome as a bypass permission, and it is what to use when
+your plugin knows something Warden cannot: an event world, a staff build session, a player your own
+systems have already cleared.
+
+```java
+@EventHandler
+public void onWardenFlag(WardenViolationEvent event) {
+    if (myEventWorld.contains(event.getPlayer())) {
+        event.setCancelled(true);
+    }
+}
+```
+
+> ⚠️ **Both are often fired off the main thread.** Analysis runs asynchronously and resolving writes
+> to the database, so a handler must not touch the Bukkit API without hopping back to the server
+> thread. `isAsynchronous()` tells you which you are on.
 
 ## Reading
 

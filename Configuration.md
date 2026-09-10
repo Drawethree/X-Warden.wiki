@@ -108,10 +108,26 @@ alerts:
   throttle-seconds: 5     # per player, per check
   sound:
     enabled: true
-    name: BLOCK_NOTE_BLOCK_PLING
+    name: BLOCK_BELL_USE
+    volume: 1.0
+    pitch: 1.0            # 0.5 to 2.0
 ```
 
 Findings below `min-confidence` are still recorded and still visible in `/xwarden flags`.
+
+Every check plays this one sound, so staff learn a single cue and know a finding landed without
+reading chat first. A check that should stand out from the rest sets its own in its own block:
+
+```yaml
+modules:
+  integrity:
+    checks:
+      duplicate-item:
+        sound: BLOCK_ANVIL_LAND
+```
+
+A blank `sound:` — which is what every check ships with — means it uses the shared one. An unknown
+sound name is reported once in the console and the alert is still sent, just silently.
 
 ## Log files
 

@@ -46,13 +46,23 @@ modules:
     sustained-windows: 2
     min-samples-for-score: 40
     analysis-interval-seconds: 20
+    signal-alerts:
+      interval-variance: 0.90
+      periodicity: 0.85
     checks:
       composite-score:
         sensitivity: 0.75
         min-samples: 40
-        vl-threshold: 2.0
+        vl-threshold: 1.2
+      # 0.85 a time, so anything above that is never reached.
       challenge-failed:
-        vl-threshold: 1.0
+        vl-threshold: 0.8
+      interval-variance:
+        min-samples: 40
+        vl-threshold: 0.9
+      periodicity:
+        min-samples: 40
+        vl-threshold: 0.9
   network:
     min-confidence: 50
 ```
