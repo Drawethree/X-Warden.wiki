@@ -37,7 +37,7 @@ menus:
         name: " "
       inbox:
         material: WRITABLE_BOOK
-        slot: 11
+        slot: 10
         name: "<red><bold>Flags"
         lore:
           - "<gray>Everything flagged, worst first."
@@ -47,7 +47,7 @@ menus:
           - "<yellow>Click to open."
       links:
         material: PLAYER_HEAD
-        slot: 13
+        slot: 12
         name: "<red><bold>Linked accounts"
         lore:
           - "<gray>Accounts that look related."
@@ -58,7 +58,7 @@ menus:
           - "<yellow>Click to open."
       scan:
         material: SPYGLASS
-        slot: 15
+        slot: 16
         name: "<red><bold>Scan for duplicates"
         lore:
           - "<gray>Sweep every inventory, ender chest"
@@ -69,7 +69,7 @@ menus:
       # distracted has one place that says so. A freeze also ends when they quit.
       frozen:
         material: PACKED_ICE
-        slot: 21
+        slot: 14
         name: "<aqua><bold>Frozen right now <dark_gray>(%count%)"
         lore:
           - "%entries%"
@@ -241,13 +241,13 @@ menus:
       links:
         material: PLAYER_HEAD
         head-owner: "%uuid%"
-        slot: 29
+        slot: 21
         name: "<red><bold>Linked accounts"
         lore:
           - "%entries%"
       flags:
         material: WRITABLE_BOOK
-        slot: 31
+        slot: 23
         name: "<red><bold>Flag history"
         lore:
           - "%entries%"
@@ -255,7 +255,7 @@ menus:
           - "<yellow>Click for the inbox."
       reset-vl:
         material: LIME_DYE
-        slot: 33
+        slot: 42
         name: "<green>Clear violation levels"
         lore:
           - "<gray>Sets every level for this player"
@@ -266,7 +266,7 @@ menus:
           - "%armed%"
       freeze:
         material: PACKED_ICE
-        slot: 35
+        slot: 38
         name: "<aqua>%freeze_verb% %player%"
         lore:
           - "<gray>%freeze_state%"
@@ -279,7 +279,7 @@ menus:
           - "<yellow>Click to freeze or release."
       resolve-all:
         material: LIME_CONCRETE
-        slot: 37
+        slot: 40
         name: "<green>Mark everything handled"
         lore:
           - "<gray>Open findings: <white>%open%"
