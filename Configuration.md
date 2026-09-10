@@ -118,13 +118,25 @@ alerts:
   permission: xwarden.alerts
   min-confidence: 40      # below this, recorded but never sent to chat
   console-echo: true
-  throttle-seconds: 5     # per player, per check
+  throttle-seconds: 60    # per player, per MODULE - see below
   sound:
     enabled: true
     name: BLOCK_BELL_USE
     volume: 1.0
     pitch: 1.0            # 0.5 to 2.0
 ```
+
+`throttle-seconds` is keyed per player **per module**, not per check. A live macro trips
+`break-speed`, `interval-variance` and `periodicity` every analysis window and the composite on top
+of that - four checks, all automation, all saying the same thing. Keyed per check they each got
+their own line and one miner produced roughly seven alerts a minute; keyed per module they arrive as
+one, and the next alert that gets through says how many were held back.
+
+A duplicated item or a money finding on that same player is a different module and still cuts
+straight through, so proof is never held back behind statistics. Bug notices are never throttled.
+
+The findings themselves are all still recorded either way, and the flag list groups the repeats into
+a single row carrying the count.
 
 Findings below `min-confidence` are still recorded and still visible in `/xwarden flags`.
 

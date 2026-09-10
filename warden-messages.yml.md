@@ -35,16 +35,23 @@ severity:
 # --- alerts ------------------------------------------------------------------
 #  Sent to anyone holding xprison.warden.alerts. Kept to four short lines,
 #  because staff read this in a busy chat window.
-alert-header: "%severity_colour%%severity_symbol% <white><bold>%player%</bold> <dark_gray>| <gray>%check% <dark_gray>(%severity%, %confidence%% sure)"
+alert-header: "%severity_colour%%severity_symbol% <white><bold>%player%</bold> <dark_gray>| <gray>%check% <dark_gray>(%severity%, %confidence%% sure) #%id%"
 alert-bug-header: "<dark_red>⚑ <white><bold>Warden found a bug</bold> <dark_gray>| <gray>%check%"
 alert-summary: "<dark_gray>  <gray>%summary%"
-alert-reading: "<dark_gray>   • <gray>%label%: <white>%value% <dark_gray>- %verdict%"
+# %typical% is what ordinary players on this server produce on the same
+# measurement. A reading without it is a number nobody can act on: "0.4%
+# variation" means nothing, "0.4%, people are usually above 15%" does.
+alert-reading: "<dark_gray>   • <gray>%label%: <white>%value% <dark_gray>- %verdict% <dark_gray>(people: %typical%)"
 alert-fact: "<dark_gray>   • <gray>%label%: <white>%value%"
 alert-more: "<dark_gray>   • <gray>and <white>%count%</white> more - open the report to see them all"
 # The hover text carries no tags of its own on purpose. X-Prison's renderer ends a
 # tag at the first '>' without regard for quotes, so a nested tag inside a quoted
 # argument makes the whole line arrive as literal text.
-alert-open: "<dark_gray>  <yellow><click:run_command:'/xwarden report %player%'><hover:show_text:'Open the full report for %player%'>[ Click to investigate ]</hover></click>"
+alert-open: "<dark_gray>  <yellow><click:run_command:'/xwarden flag %id%'><hover:show_text:'Open the evidence for this finding'>[ Open this finding ]</hover></click> <dark_gray>| <yellow><click:run_command:'/xwarden report %player%'><hover:show_text:'Open the full report for %player%'>[ Whole player ]</hover></click>"
+# Sent under the next alert that gets through, when alerts.throttle-seconds held
+# some back. Without it a moderator cannot tell a player who stopped from a
+# player the throttle is quietly swallowing.
+alert-suppressed: "<dark_gray>   • <gray>and <white>%count%</white> more %module% finding(s) on %player% since"
 
 frozen: "<red>You have been frozen by staff. Wait where you are."
 # Shown instead when actions.freeze-minutes is set, so the player knows it ends by itself.
@@ -123,13 +130,17 @@ staff-join-summary: "<gray>Warden has <white>%open%</white> finding(s) waiting<g
 # they ask for --text.
 flags-text-header: "<red>Open findings <dark_gray>(%filter%)<gray>: <white>%count%"
 flags-text-line: "%severity_colour%%severity_symbol% <dark_gray>#%id% <white>%player% <dark_gray>| <gray>%check% <dark_gray>| <gray>%confidence%% <dark_gray>| %time%"
+# The sentence saying what actually happened. Set it to "" to get the one-line
+# list back. Without it the console and Discord form names a check id and never
+# says what it found.
+flags-text-summary: "<dark_gray>     <gray>%summary%"
 flags-text-none: "<gray>Nothing is flagged under that filter."
 flags-text-footer: "<dark_gray>Showing %shown% of %count%. <white>/xwarden resolve <id></white> marks one handled."
 report-text-header: "<red>Warden on <white>%player% <dark_gray>(%uuid%)"
 report-text-line: "<dark_gray> - <gray>%label%<dark_gray>: <white>%value%"
 report-text-footer: "<dark_gray>Open <white>/xwarden report %player%</white> in game for the full screen."
 # /xwarden export - the whole case on one player, as a file in plugins/X-Warden/reports/.
-usage-export: "<gray>Usage: <white>/xwarden export <player> [days]</white>. Thirty days if you do not say."
+usage-export: "<gray>Usage: <white>/xwarden export <player> [days]</white>. Counted in DAYS here, not minutes: <white>7</white> and <white>7d</white> both mean a week. Thirty days if you do not say."
 export-working: "<gray>Writing the case file on <white>%player%</white>..."
 export-done: "<green>Wrote <white>%file%</white> - <white>%player%</white> over the last <white>%days%</white> days. <dark_gray>plugins/X-Warden/reports/"
 export-failed: "<red>Could not write the case file for <white>%player%</white>. The console says why."
@@ -161,6 +172,14 @@ status-nobody-hears: "Nobody online holds the alerts permission, so findings rea
 status-you-are-bypassed: "You hold xwarden.bypass, so nothing you do is ever reported."
 status-webhook-bad-url: "The Discord webhook is on but its url is not https, so nothing is sent."
 status-nothing-to-fingerprint: "Duplicate detection has nothing to watch - name materials under integrity.fingerprint."
+# On an inbox row. The checks that report again while somebody is still doing it
+# raise a finding every analysis window, so one macro miner is hundreds of rows.
+# They are shown as one row carrying the count instead.
+flag-repeat-many: "<red>x%count% <dark_gray>- first seen %first%, still happening (%last%)"
+flag-repeat-once: "<dark_gray>Seen once, %last%"
+# On the filter button, when there are more groups than the inbox will read.
+flags-truncated: "<red>Showing the worst %shown% of %count%"
+flags-not-truncated: "<dark_gray>Showing all %count%"
 showing-open: "open only"
 showing-all: "open and resolved"
 sort:
@@ -181,6 +200,8 @@ freeze-already: "<gray><white>%player%</white> is already frozen. <dark_gray>%re
 frozen-header: "<red>Frozen right now:"
 frozen-line: "<gray>- <white>%player% <dark_gray>(%remaining%)"
 frozen-none: "<gray>Nobody is frozen."
+# How long is left on a freeze that only staff can lift.
+frozen-open-ended: "until released"
 frozen-footer: "<dark_gray>A freeze also ends when they quit."
 # The freeze button on the evidence and report screens.
 freeze-button-freeze: "Freeze"
@@ -219,11 +240,18 @@ scan-finished: "<green>Scan complete. <white>%items%</white> tracked items, <whi
 # --- violation levels --------------------------------------------------------
 vl-header: "<gold>Violation levels for <white>%player%</white>"
 vl-line: "<dark_gray> - <gray>%module%: <white>%vl%"
+# Clearing a level cannot be undone, so the button asks first.
+vl-reset-confirm: "<gray>That will clear every violation level on <white>%player%</white>, so old findings stop counting towards the next one. <yellow>Click again to confirm."
 vl-reset: "<green>Cleared every violation level for <white>%player%</white>."
+# On a button that is waiting for its second click.
+confirm-armed: "<yellow>Click again to confirm"
+confirm-ready: "<yellow>Click to do it"
 
 # --- resolving findings ------------------------------------------------------
 flag-resolved: "<green>Flag <white>#%id%</white> on <white>%player%</white> marked as handled."
 flag-already-resolved: "<gray>Flag <white>#%id%</white> was already handled by somebody else."
+# One inbox row can stand for many repeats of the same check, and resolving it handles all of them.
+flag-group-resolved: "<green>Marked <white>%count%</white> <white>%check%</white> finding(s) on <white>%player%</white> as handled."
 flag-not-found: "<red>There is no flag with id <white>%id%</white>."
 usage-resolve: "<gray>Usage: <white>/xwarden resolve <id></white>, or <white>/xwarden resolve <player> all</white>. The id is on the finding in <white>/xwarden flags</white>."
 
@@ -254,6 +282,7 @@ usage-report: "<red>Usage: <white>/xwarden report [player]"
 usage-audit: "<red>Usage: <white>/xwarden audit [player]"
 usage-rollback: "<red>Usage: <white>/xwarden rollback [player] [duration] [--apply]"
 usage-vl: "<red>Usage: <white>/xwarden vl [player] [reset]"
+usage-flag: "<red>Usage: <white>/xwarden flag <id></white>. The id is the number on the alert and on the inbox row."
 usage-verify: "<red>Usage: <white>/xwarden verify [code]"
 
 help:
@@ -261,6 +290,7 @@ help:
   - "<red><bold>X-WARDEN <gray>- what you can ask it"
   - "<gray>/xwarden <dark_gray>- <white>the hub menu"
   - "<gray>/xwarden flags [module] [--text] <dark_gray>- <white>everything flagged, worst first"
+  - "<gray>/xwarden flag <id> <dark_gray>- <white>open one finding and what to do about it"
   - "<gray>/xwarden report <player> [--text] <dark_gray>- <white>one screen on one player"
   - "<gray>/xwarden watch [player] <dark_gray>- <white>audit every payout of theirs, live"
   - "<gray>/xwarden audit <player> <dark_gray>- <white>where their last payout came from"

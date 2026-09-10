@@ -123,9 +123,23 @@ alerts:
   # and still visible in /xwarden flags.
   min-confidence: 40
   console-echo: true
-  # Repeat alerts for the same player and the same check are suppressed for this
-  # long, so one determined macro does not bury every other finding.
-  throttle-seconds: 5
+  # Repeat alerts about the same player from the same MODULE are suppressed for
+  # this long, and the next one that gets through says how many were held back.
+  #
+  # Per module rather than per check on purpose. A live macro trips break-speed,
+  # interval-variance and periodicity every analysis window and the composite on
+  # top of that - four separate checks, all of them automation, all saying the
+  # same thing. Keyed per check they each got their own line and one miner
+  # produced roughly seven alerts a minute. Keyed per module they collapse into
+  # one, while a duplicated item or a money finding on that same player still
+  # cuts through immediately: proof is never held back behind statistics.
+  #
+  # Bug notices are never throttled. They are certainty rather than suspicion,
+  # and every one of them is raised against the same placeholder player.
+  #
+  # The findings themselves are all still recorded either way, and the flag list
+  # groups the repeats into one row.
+  throttle-seconds: 60
   # The sound a flag plays to staff. Every check shares this one on purpose:
   # staff learn a single cue and know a finding landed without reading chat
   # first. Any check below can set its own "sound:" to break out of it, and a
@@ -558,6 +572,11 @@ modules:
       # Lower is gentler and takes longer; 25 finishes a 200-player server in
       # eight ticks.
       batch-size: 25
+      # Write every sweep to Warden's own log file as well, so there is a record
+      # of what was checked and when long after the console has scrolled away.
+      log-to-file: true
+      # How long those sweep records are kept, in days.
+      log-retention-days: 14
 
     circulation:
       # Tracks how many of each fingerprinted item class exist between sweeps.
@@ -765,8 +784,13 @@ modules:
     # only ends after idle-reset-seconds without a break, so somebody who simply
     # kept going was reported once however long they carried on.
     #
-    # Raise this if a determined exploiter buries the rest of your inbox. Note
-    # that these checks ship with vl-decay: 0.0, so every repeat adds to the
+    # You should not need to raise this to keep your inbox readable: the flag
+    # list groups every repeat of the same check on the same player into one row
+    # carrying the count, and staff chat is throttled per module by
+    # alerts.throttle-seconds. Raise it only if you want fewer rows recorded,
+    # knowing that fewer repeats also means the violation level climbs slower.
+    #
+    # Note that these checks ship with vl-decay: 0.0, so every repeat adds to the
     # violation level permanently - which is what makes escalating their action
     # beyond ALERT possible, and worth thinking about before you do.
     repeat-windows: 1

@@ -8,7 +8,8 @@ Aliases: `/xwarden`, `/warden`, `/wd`.
 |---|---|---|
 | `/xwarden` | `xwarden.admin` | the hub menu |
 | `/xwarden resolve <id>` | `xwarden.admin` | mark one finding as handled so it leaves the flag list |
-| `/xwarden flags [module] [--text]` | `xwarden.admin` | everything flagged, worst first |
+| `/xwarden flags [module] [--text]` | `xwarden.admin` | everything flagged, worst first. Repeats of the same check on the same player are one row, carrying the count |
+| `/xwarden flag <id>` | `xwarden.admin` | open one finding, its measurements and what to do about it. The id is on every alert and every inbox row |
 | `/xwarden report <player> [--text]` | `xwarden.admin` | one screen: score, money, items, links, ledger |
 | `/xwarden watch [player]` | `+ xwarden.watch` | audit every payout of theirs, live; no name lists who is watched |
 | `/xwarden audit <player>` | `+ xwarden.audit` | where their last payout came from, stage by stage |
@@ -19,7 +20,7 @@ Aliases: `/xwarden`, `/warden`, `/wd`.
 | `/xwarden resolve <id>` | `xwarden.admin` | mark one finding as handled |
 | `/xwarden resolve <player> all` | `xwarden.admin` | mark every open finding on a player as handled |
 | `/xwarden freeze <player> [duration]` | `+ xwarden.freeze` | hold a player still while you walk over |
-| `/xwarden unfreeze <player>` | `xwarden.admin` | release a frozen player |
+| `/xwarden unfreeze <player>` | `+ xwarden.freeze` | release a frozen player |
 | `/xwarden frozen` | `+ xwarden.freeze` | who is frozen right now |
 | `/xwarden status` | `xwarden.admin` | what Warden can see on this server |
 | `/xwarden export <player> [days]` | `+ xwarden.export` | write the whole case to a file |
@@ -28,7 +29,7 @@ Aliases: `/xwarden`, `/warden`, `/wd`.
 | `/xwarden preset <name>` | `xwarden.admin` | switch preset and reload |
 | `/xwarden reload` | `xwarden.admin` | reload the configuration |
 | `/xwarden verify <code>` | *(none)* | answer a verification prompt |
-| `/xwarden help` | `xwarden.admin` | the command list, minus what your rank cannot run |
+| `/xwarden help` | none | the command list, minus what your rank cannot run. Answered for anybody, so a moderator holding only `xwarden.alerts` has a route forward |
 
 > The `+` rows need **`xwarden.admin` as well as** the node shown. The extra nodes narrow what an
 > admin may do; they do not grant access on their own.

@@ -11,6 +11,8 @@
 #    custom_model_data  for resource packs
 #    glow               true to add the enchant shimmer
 #    head-texture       a base64 texture, for PLAYER_HEAD
+#    head-owner         a uuid placeholder such as %uuid%, for a PLAYER_HEAD
+#                       showing that player's own face. Ignored if head-texture is set.
 #
 #  Set slot: -1 to hide a button rather than deleting the entry - a deleted
 #  entry falls back to the bundled one.
@@ -63,6 +65,16 @@ menus:
           - "<gray>and registered container now."
           - ""
           - "<yellow>Click to run."
+      # Who is being held still right now, so a moderator who froze somebody and got
+      # distracted has one place that says so. A freeze also ends when they quit.
+      frozen:
+        material: PACKED_ICE
+        slot: 21
+        name: "<aqua><bold>Frozen right now <dark_gray>(%count%)"
+        lore:
+          - "%entries%"
+          - ""
+          - "<yellow>Click to refresh."
       modules:
         material: COMPARATOR
         slot: 22
@@ -77,6 +89,12 @@ menus:
   inbox:
     title: "<dark_red>Warden <dark_gray>| <gray>Flags (%filter%)"
     rows: 6
+    # The checks that report again while somebody is still doing it raise a finding
+    # every analysis window, so one macro miner is hundreds of rows and everybody
+    # else drops off the end of the list. Repeats of the same check on the same
+    # player are shown as one row carrying the count instead, and marking that row
+    # handled deals with all of them. Set this to false for one row per finding.
+    group-repeats: true
     flag-slots:
       - 10
       - 11
@@ -100,6 +118,12 @@ menus:
       - 33
       - 34
     items:
+      # Drawn while the query behind this screen runs. Without it the menu opens on
+      # a box of grey glass for a tick or two and reads as broken.
+      loading:
+        material: LIGHT_GRAY_STAINED_GLASS_PANE
+        slot: 4
+        name: "<gray>Reading..."
       # Drawn instead of the rows when there is nothing to show. A fresh install
       # would otherwise open on a box of grey glass with no explanation.
       empty:
@@ -128,6 +152,7 @@ menus:
           - ""
           - "%entries%"
           - ""
+          - "%repeat%"
           - "<dark_gray>#%id% - %severity% - %confidence%% sure - %time%"
           - "<dark_gray>Warden did: %action%"
           - "%resolved%"
@@ -139,6 +164,8 @@ menus:
         slot: 48
         name: "<gray>Filter: <white>%filter%"
         lore:
+          - "%truncated%"
+          - ""
           - "<yellow>Click to cycle through the modules."
       # Findings a staff member has marked as handled leave the inbox. This is
       # how they get back to them.
@@ -162,11 +189,11 @@ menus:
       previous-page:
         material: ARROW
         slot: 45
-        name: "<gray>Page %page% of %pages%"
+        name: "<gray>« Previous <dark_gray>(page %page% of %pages%)"
       next-page:
         material: ARROW
         slot: 53
-        name: "<gray>Page %page% of %pages%"
+        name: "<gray>Next » <dark_gray>(page %page% of %pages%)"
       back:
         material: BARRIER
         slot: 49
@@ -180,6 +207,10 @@ menus:
         enabled: true
         material: GRAY_STAINED_GLASS_PANE
         name: " "
+      loading:
+        material: LIGHT_GRAY_STAINED_GLASS_PANE
+        slot: 4
+        name: "<gray>Reading..."
       automation:
         material: CLOCK
         slot: 11
@@ -197,7 +228,7 @@ menus:
         slot: 13
         name: "<red><bold>Money"
         lore:
-          - "<gray>Violation level: <white>%vl%</white> across <white>%currencies%</white> currencies"
+          - "<gray>Violation level: <white>%vl% <gray>across <white>%currencies% <gray>currencies"
           - ""
           - "<gray>Last hour:"
           - "%entries%"
@@ -209,6 +240,7 @@ menus:
           - "%entries%"
       links:
         material: PLAYER_HEAD
+        head-owner: "%uuid%"
         slot: 29
         name: "<red><bold>Linked accounts"
         lore:
@@ -229,6 +261,9 @@ menus:
           - "<gray>Sets every level for this player"
           - "<gray>back to zero. The flags themselves"
           - "<gray>stay in the history."
+          - "<red>There is no undo."
+          - ""
+          - "%armed%"
       freeze:
         material: PACKED_ICE
         slot: 35
@@ -276,7 +311,7 @@ menus:
         lore:
           - "%entries%"
           - ""
-          - "<dark_gray>Flag #%id%  <dark_gray>/xwarden resolve %id%"
+          - "<dark_gray>Flag #%id% <dark_gray>- reopen it later with /xwarden flag %id%"
       readings:
         material: SPYGLASS
         # custom_model_data: 1002
@@ -299,6 +334,7 @@ menus:
       player:
         material: PLAYER_HEAD
         # custom_model_data: 1004
+        head-owner: "%uuid%"
         slot: 38
         name: "<white>Full report on %player%"
         lore:
@@ -356,7 +392,10 @@ menus:
           - "<gray>Takes this finding out of the flag list"
           - "<gray>and records who dealt with it."
           - ""
-          - "<gray>It stays in the player's history, and in"
+          - "<gray>Findings behind this row: <white>%count%"
+          - "<gray>Resolving it handles all of them."
+          - ""
+          - "<gray>They stay in the player's history, and in"
           - "<gray>the list once you switch resolved back on."
           - ""
           - "<yellow>Click when you are done with it."
@@ -371,8 +410,9 @@ menus:
           - "<gray>next one."
           - ""
           - "<gray>The findings themselves stay in the history."
+          - "<red>There is no undo."
           - ""
-          - "<yellow>Click to clear."
+          - "%armed%"
       # Stepping through the list without going back to it every time. Both are
       # hidden at the ends of the list.
       previous-flag:
@@ -403,6 +443,7 @@ menus:
       filler:
         enabled: true
         material: GRAY_STAINED_GLASS_PANE
+        name: " "
       currency:
         material: GOLD_INGOT
         name: "<gold>%currency%"
@@ -427,6 +468,18 @@ menus:
           - "<dark_gray>Levels are counted per currency, so"
           - "<dark_gray>laundering tokens does not build a"
           - "<dark_gray>level against money earned honestly."
+      loading:
+        material: LIGHT_GRAY_STAINED_GLASS_PANE
+        slot: 4
+        name: "<gray>Reading..."
+      previous-page:
+        material: ARROW
+        slot: 39
+        name: "<gray>« Previous <dark_gray>(page %page% of %pages%)"
+      next-page:
+        material: ARROW
+        slot: 41
+        name: "<gray>Next » <dark_gray>(page %page% of %pages%)"
       empty:
         material: PAPER
         slot: 22
@@ -435,9 +488,9 @@ menus:
           - "<gray>Nothing has moved and nothing has"
           - "<gray>been flagged in the last hour."
       back:
-        material: ARROW
+        material: BARRIER
         slot: 36
-        name: "<gray>Back"
+        name: "<red>Back"
 
   # One currency on its own.
   currency-detail:
@@ -447,18 +500,23 @@ menus:
       filler:
         enabled: true
         material: GRAY_STAINED_GLASS_PANE
+        name: " "
+      loading:
+        material: LIGHT_GRAY_STAINED_GLASS_PANE
+        slot: 4
+        name: "<gray>Reading..."
       ledger:
         material: PAPER
         slot: 11
         name: "<red>Transactions"
         lore:
-          - "<gray>The last hour of <white>%currency%</white>."
+          - "<gray>The last hour of <white>%currency%<gray>."
       flags:
         material: REDSTONE
         slot: 13
         name: "<red>Findings"
         lore:
-          - "<gray>Flagged against <white>%currency%</white>."
+          - "<gray>Flagged against <white>%currency%<gray>."
       levels:
         material: BLAZE_POWDER
         slot: 15
@@ -466,9 +524,9 @@ menus:
         lore:
           - "<gray>Per check, for this currency only."
       back:
-        material: ARROW
+        material: BARRIER
         slot: 36
-        name: "<gray>Back"
+        name: "<red>Back"
 
   links:
     title: "<dark_red>Warden <dark_gray>| <gray>Linked accounts"
@@ -496,6 +554,12 @@ menus:
       - 33
       - 34
     items:
+      # Drawn while the query behind this screen runs. Without it the menu opens on
+      # a box of grey glass for a tick or two and reads as broken.
+      loading:
+        material: LIGHT_GRAY_STAINED_GLASS_PANE
+        slot: 4
+        name: "<gray>Reading..."
       empty:
         material: PAPER
         slot: 22
@@ -511,6 +575,7 @@ menus:
         name: " "
       link:
         material: PLAYER_HEAD
+        head-owner: "%uuid%"
         name: "<red>%first% <dark_gray>+ <red>%second%"
         lore:
           - "<gray>Confidence: <white>%confidence%%"
@@ -518,15 +583,15 @@ menus:
           - "<gray>Worked out: <white>%time%"
           - ""
           - "<yellow>Warden never acts on this."
-          - "<yellow>Click to open the first account."
+          - "<yellow>Click for %first%<yellow>, right-click for %second%<yellow>."
       previous-page:
         material: ARROW
         slot: 45
-        name: "<gray>Page %page% of %pages%"
+        name: "<gray>« Previous <dark_gray>(page %page% of %pages%)"
       next-page:
         material: ARROW
         slot: 53
-        name: "<gray>Page %page% of %pages%"
+        name: "<gray>Next » <dark_gray>(page %page% of %pages%)"
       back:
         material: BARRIER
         slot: 49

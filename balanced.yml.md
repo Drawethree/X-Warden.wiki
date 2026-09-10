@@ -14,7 +14,7 @@ modules:
       velocity-population-min: 25
       expected-payout-tolerance-percent: 35
   automation:
-    score-threshold: 70
+    score-threshold: 60
     sustained-windows: 3
     min-samples-for-score: 60
   network:
