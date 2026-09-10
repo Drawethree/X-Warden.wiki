@@ -69,7 +69,10 @@ storage:
   #   auto   share X-Prison's database when the core is installed, and use
   #          Warden's own H2 file when it is not. One database to back up.
   #   h2     always Warden's own embedded file, even alongside X-Prison.
-  #   mysql  a MySQL server, for a network sharing findings between servers.
+  #   mysql  a MySQL server, for keeping Warden's data off the machine the
+  #          server runs on. One server per database: Warden issues its own row
+  #          ids in memory, so two servers pointed at the same database hand out
+  #          the same ones and the second one's findings are refused.
   #
   # H2 rather than SQLite because it is pure Java - SQLite ships per-platform
   # native binaries that fail on musl and on some ARM hosts - and because it is
@@ -273,6 +276,11 @@ modules:
       # the window in which a rollback is exact to the payout rather than to the
       # hour. Roughly 200 players x 2 currencies x this many entries, so 90 is a
       # few tens of thousands of small records.
+      #
+      # Anything under 60 is raised to 60. A rollback hands the hourly rows
+      # everything before the first hour boundary memory still covers, so a
+      # window shorter than an hour would leave a gap between the two tiers that
+      # neither of them answers for.
       memory-window-minutes: 90
       # A hard ceiling on that store, so a server that never restarts cannot grow
       # it without limit.

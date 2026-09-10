@@ -20,8 +20,9 @@ itself as `xwarden`.
 
 Valid module ids: `economy`, `integrity`, `automation`, `network`. An unknown id returns `0`.
 
-`%xwarden_open_flags%` is a server-wide count and is cached for a few seconds, because a scoreboard
-asks for it far more often than it changes. The rest are read live.
+Every one of these is cached for a few seconds. A placeholder is resolved on the server thread, and a
+scoreboard asks for them far more often than any of them changes - read live, the ones backed by the
+flag history put a database query on the tick loop.
 
 > These are for **staff-facing** displays — a scoreboard on a staff-only world, a panel in a
 > moderation menu. Showing a player their own automation score tells a macro user exactly how close

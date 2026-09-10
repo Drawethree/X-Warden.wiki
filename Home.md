@@ -4,7 +4,7 @@ Anti-abuse for prison servers. It detects and proves the three things that actua
 economy — **automated mining**, **economy exploits** and **duping** — and gives staff enough evidence
 to judge each one in under thirty seconds.
 
-Runs on any Paper server with **no required dependencies**. Install X-Prison alongside it and it
+Runs on any Paper or Spigot server with **no required dependencies**. Install X-Prison alongside it and it
 hooks straight into the core, gaining economy auditing that nothing else on the platform can offer.
 
 > **New to it?** Start with [Installation](Installation), then read

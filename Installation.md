@@ -11,10 +11,10 @@ are all optional, and X-Warden works out what is present and says so in your con
 
 | | |
 |---|---|
-| Server | Paper 1.21.8 (H2 is fetched through Paper's `libraries:` block) |
-| Java | 17+ |
+| Server | Paper or Spigot 1.21.8. H2 and the connection pool are fetched through the server's `libraries:` block, so the machine needs to reach Maven Central the first time it starts |
+| Java | 21, which is what Minecraft 1.21 itself requires |
 | Folia | **not supported** — `folia-supported: false` is declared, rather than left to fail at runtime |
-| Database | its own H2 file by default, or MySQL, or X-Prison's database when the core is installed |
+| Database | its own H2 file by default, or MySQL (one server per database), or X-Prison's database when the core is installed |
 
 ## What it writes
 
