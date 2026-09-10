@@ -147,6 +147,19 @@ export-failed: "<red>Could not write the case file for <white>%player%</white>. 
 status-header: "<dark_red><bold>X-WARDEN <dark_gray>| <gray>status"
 status-line: "<dark_gray> - <gray>%label%<dark_gray>: <white>%value%"
 status-warn: "<dark_gray> - <red>%text%"
+
+# /xwarden addons - what is running alongside Warden in plugins/X-Warden/addons/.
+addons-header: "<gray>Addons: <white>%count%"
+addons-line: "<dark_gray> - <white>%addon% <dark_gray>v<gray>%version% <dark_gray>by <gray>%author% <dark_gray>| %state%"
+addons-none: "<gray>No addons are installed. Drop a jar into <white>plugins/X-Warden/addons/</white> and restart."
+addon-state-running: "<green>running"
+addon-state-stopped: "<red>stopped"
+addon-enabled: "<green>Started <white>%addon%</white>."
+addon-disabled: "<gray>Stopped <white>%addon%</white>."
+addon-loaded: "<green>Loaded <white>%addon%</white>."
+addon-load-failed: "<red>Could not load <white>%addon%</white>. Check the console for the reason."
+addon-unchanged: "<gray>Nothing to do - <white>%addon%</white> is already in that state, or is not installed."
+addon-usage: "<red>Try <white>/xwarden addons</white>, or <white>/xwarden addons enable|disable|load <name></white>."
 status-footer: "<dark_gray>Run <white>/xwarden help</white> for what you can ask it."
 status:
   platform: "Platform"
@@ -306,6 +319,7 @@ help:
   - "<gray>/xwarden preset [name] <dark_gray>- <white>switch preset and reload"
   - "<gray>/xwarden alerts [on|off] <dark_gray>- <white>quieten your own alerts"
   - "<gray>/xwarden status <dark_gray>- <white>what Warden can see on this server"
+  - "<gray>/xwarden addons <dark_gray>- <white>what is running alongside Warden"
   - "<gray>/xwarden export <player> [days] <dark_gray>- <white>write the whole case to a file"
   - "<gray>/xwarden reload <dark_gray>- <white>reload the configuration"
   - "<dark_gray>Only the commands your rank can run are listed."

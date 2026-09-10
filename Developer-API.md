@@ -2,8 +2,27 @@
 
 `XWardenAPI` lets your plugin report into the same pipeline and read back what X-Warden knows.
 
-Compile against X-Warden at `provided` scope and guard for its absence — most servers will not have
-it installed:
+The contract lives in its own artifact, [X-WardenAPI](https://github.com/Drawethree/X-WardenAPI), so
+you never compile against the plugin itself:
+
+```xml
+<repository>
+    <id>jitpack.io</id>
+    <url>https://jitpack.io</url>
+</repository>
+
+<dependency>
+    <groupId>com.github.drawethree</groupId>
+    <artifactId>X-WardenAPI</artifactId>
+    <version>LATEST</version>
+    <scope>provided</scope>
+</dependency>
+```
+
+Always `provided`. X-Warden supplies these classes at runtime; shading them into your own jar puts a
+second copy on the server and the two will not be the same class.
+
+Guard for its absence — most servers will not have it installed:
 
 ```java
 XWardenAPI.find().ifPresent(warden -> {
@@ -48,12 +67,18 @@ A report is also discarded when the player holds a bypass permission, or when an
 
 ## Events
 
-Warden fires two Bukkit events, so you do not have to poll.
+Warden fires three Bukkit events, so you do not have to poll.
 
 | Event | When | Cancellable |
 |---|---|:--:|
 | `WardenViolationEvent` | a check has decided to report somebody, before anything is stored or acted on | **yes** |
+| `WardenViolationRecordedEvent` | the same finding, once it has been stored and acted on | no |
 | `WardenFlagResolvedEvent` | a staff member marked one finding as handled | no |
+
+**Use `WardenViolationRecordedEvent` if you are showing findings to a person.** The first event fires
+before anything is written, precisely so it can be vetoed — which means it carries no id, no
+violation level, and no record of what Warden decided to do, because none of them exist yet. The
+second carries the finished `Violation` with all three.
 
 Cancelling `WardenViolationEvent` discards the finding **entirely** — no row in the flag list, no
 violation level, no action. It is the same outcome as a bypass permission, and it is what to use when
@@ -75,6 +100,8 @@ public void onWardenFlag(WardenViolationEvent event) {
 
 ## Reading
 
+The shortcuts on `XWardenAPI` itself cover the common cases:
+
 ```java
 int score = warden.getAutomationScore(uuid);
 Optional<AutomationBreakdown> breakdown = warden.getAutomationBreakdown(uuid);
@@ -82,6 +109,77 @@ int level = warden.getViolationLevel(uuid, "automation");
 List<Violation> recent = warden.getRecentViolations(uuid, 10);
 boolean trusted = warden.isTrusted(uuid, "integrity");
 ```
+
+Everything else is behind nine area APIs:
+
+| | For |
+|---|---|
+| `getFlagsApi()` | findings — paged, filtered, grouped, resolved |
+| `getLedgerApi()` | transactions, mining income, lifetime totals |
+| `getEconomyApi()` | currencies, balances, multiplier audits, rollback |
+| `getIntegrityApi()` | fingerprints, sightings, circulation, sweeps |
+| `getNetworkApi()` | linked accounts and sessions |
+| `getAutomationApi()` | scores, signals, calibration, verification challenges |
+| `getModulesApi()` | modules, per-check settings, and whether a check can actually fire |
+| `getStaffApi()` | server status, freeze, watch, player snapshots |
+| `getConfigApi()` | reading and changing the configuration |
+
+```java
+FlagPage page = warden.getFlagsApi().page(
+        ViolationQuery.all(20).inModule("automation").openOnly(true).page(0, 20));
+System.out.println("showing " + page.rows().size() + " of " + page.total());
+```
+
+### Which thread
+
+Two things are true at once: reads hit a database and block, and calls into the server are only legal
+on the thread that ticks it. Both ways of getting it wrong work nine times out of ten in testing, so
+**X-Warden refuses the call outright** rather than letting you find out on a live server.
+
+Every method says which it needs with `@ThreadSafety`:
+
+| | Means |
+|---|---|
+| `OFF_PRIMARY` | reads the database. Never call it from the server thread |
+| `PRIMARY` | touches the server. Only call it from the server thread |
+| `ANY` | reads memory. Safe from anywhere |
+
+Inside an addon, `XWardenAddonContext` gives you `async(...)` to get off the server thread and
+`call(...)` / `sync(...)` to get back onto it. See [Addons](Addons).
+
+### Whether a check can even fire
+
+```java
+for (CheckReachability answer : warden.getModulesApi().reachability()) {
+    if (!answer.reachable()) {
+        getLogger().warning(answer.explanation());
+    }
+}
+```
+
+A finding adds `confidence / 100` to a violation level and `vl-decay` is charged **per minute**, so a
+check that cannot report again before decay takes back more than a finding is worth has a ceiling —
+and if that ceiling sits under `vl-threshold`, the check detects exactly what it was built for and
+tells nobody, silently, for ever. This answers that question about the settings actually in force.
+
+### Changing the configuration
+
+```java
+WriteResult written = warden.getConfigApi()
+        .set(Target.WARDEN, "modules.economy.checks.balance-velocity.vl-threshold", "2.0");
+
+if (!written.ok()) {
+    getLogger().warning(written.reason() + ": " + written.detail());
+}
+```
+
+A write edits the one line the setting lives on and leaves every other byte of the file alone —
+`warden.yml` is mostly comments explaining what each default is for, and they are worth keeping.
+Anything it cannot place beyond doubt it refuses, and says which kind of doubt it was.
+
+Check `effective()` rather than assuming a successful write took effect. A value can be correctly
+written and still be overridden by the preset: an owner value identical to the bundled default defers
+to the preset, so writing the default back is not the same as resetting it.
 
 ## Duplicate detection for your own storage
 

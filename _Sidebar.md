@@ -29,3 +29,4 @@
 
 ### For Developers
 * [Developer API](Developer-API)
+* [Addons](Addons)
