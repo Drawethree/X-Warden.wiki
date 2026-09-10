@@ -27,6 +27,9 @@
 ### Support
 * [FAQ & Troubleshooting](Frequently-Asked-Questions---Troubleshooting)
 
+### Addons
+* [Dashboard](Dashboard)
+* [Writing an addon](Addons)
+
 ### For Developers
 * [Developer API](Developer-API)
-* [Addons](Addons)

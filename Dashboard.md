@@ -1,0 +1,150 @@
+# Dashboard
+
+A web panel for X-Warden. It runs inside your server — there is nothing else to host — and gives you
+the whole of what X-Warden knows from a browser.
+
+It is an [addon](Addons), not a plugin.
+
+## Installing
+
+1. Drop `X-Warden-Dashboard.jar` into `plugins/X-Warden/addons/`.
+2. Start the server. It creates `plugins/X-Warden/addons/Dashboard/config.yml` and prints the address
+   it is listening on.
+3. Open `http://<your-server-ip>:8090` and sign in with `admin` / `changeme`.
+4. **Change that password immediately.** Until you do, and while the panel is reachable from outside,
+   it prints a warning on every startup.
+
+`/xwarden addons` lists it, and can stop or start it without a restart.
+
+## Settings
+
+`plugins/X-Warden/addons/Dashboard/config.yml`:
+
+| Setting | Default | What it does |
+|---|---|---|
+| `port` | `8090` | Port the panel listens on. 8090 rather than 8085 so it does not clash with the X-Prison dashboard on a server running both. |
+| `host` | `""` | Interface to bind. Empty means every interface — see below. |
+| `superuser.username` / `.password` | `admin` / `changeme` | Created on first start, only while no accounts exist. Stored as a bcrypt hash. |
+| `jwt.secret` | `""` | Leave blank; a random secret is generated on first start and written back. |
+| `jwt.expiry-hours` | `24` | How long a sign-in lasts. |
+| `cors.allowed-origins` | `"*"` | Restrict to your panel's domain if you serve it from one. |
+| `demo.enabled` | `false` | A read-only account whose credentials are shown on the login page. |
+
+`port` and `host` need a restart. Everything else applies on the next sign-in.
+
+## Exposing it safely
+
+**This login can freeze players, reverse balances and rewrite `warden.yml`.** Treat it like an admin
+console, because it is one.
+
+**Private only.** Set `host: 127.0.0.1` (or a LAN address) and reach it over SSH or a VPN. Nothing
+else to do.
+
+**Public, behind HTTPS.** Bind it to localhost and put a reverse proxy in front:
+
+```nginx
+server {
+    listen 443 ssl;
+    server_name warden.example.com;
+
+    ssl_certificate     /etc/letsencrypt/live/warden.example.com/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/warden.example.com/privkey.pem;
+
+    location / {
+        proxy_pass http://127.0.0.1:8090;
+        proxy_set_header Host              $host;
+        proxy_set_header X-Real-IP         $remote_addr;
+        proxy_set_header X-Forwarded-For   $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+
+        # The live feed is server-sent events; it must not be buffered.
+        proxy_buffering off;
+        proxy_read_timeout 24h;
+    }
+}
+```
+
+Then set `cors.allowed-origins: "https://warden.example.com"`.
+
+What you should not do is leave it on every interface, over plain HTTP, with the default password.
+Every sign-in then crosses the internet in the clear.
+
+## Accounts
+
+| | |
+|---|---|
+| **Admin** | everything, including staff accounts |
+| **Staff** | whatever permissions you grant, page by page |
+| **Demo** | read-only, and blocked from every write at the server rather than merely hidden in the browser |
+
+A demo account sees the shape of the panel and none of the people in it. Almost everything X-Warden
+holds names a real player, and a demo login is by definition reachable by strangers.
+
+Two-factor authentication is available per account, with recovery codes. Deleting an account, or
+changing its role, password or permissions, signs it out immediately. Everything anyone does through
+the panel is recorded in the audit log.
+
+### Permissions
+
+Granted individually to staff accounts. The ones worth thinking about:
+
+| | |
+|---|---|
+| `FLAGS_MANAGE` | mark findings handled |
+| `FREEZE` | hold a player still |
+| `ROLLBACK_APPLY` | reverse balances. Previewing needs only `ECONOMY_VIEW` — working out what a reversal would do changes nothing, and refusing it would push staff into applying blind |
+| `INTEGRITY_SCAN` | start a sweep of every inventory on the server |
+| `SETTINGS_MANAGE` / `MODULES_MANAGE` | change `warden.yml` |
+| `LOGS_VIEW` | read X-Warden's log, which carries player names and file paths |
+| `AUDIT_LOG` | read what other staff have done here |
+
+There is no permission for acting on linked accounts, because there is no action to grant. See
+[Linked Accounts](Linked-Accounts).
+
+## Editing the configuration
+
+The panel edits the one line a setting lives on and leaves every other byte of the file alone —
+`warden.yml` is mostly comments explaining what each default is for, and they are worth keeping.
+Anything it cannot place beyond doubt (a list, a nested block, a key that appears twice) it refuses
+rather than guesses at, and says which kind of doubt it was.
+
+Every setting shows which of the three layers answered for it: **your file**, **the preset**, or
+**the default in the jar**. That matters more than it sounds — an owner value identical to the
+bundled default defers to the preset, so writing the default back is *not* the same as resetting it.
+The panel flags those, and tells you what the value actually reads as after the write.
+
+Lists and nested blocks stay read-only. Edit those in `warden.yml` directly and run
+`/xwarden reload`.
+
+## Rollback
+
+Reversing somebody's balance is a two-step action here, exactly as `/xwarden rollback` is in game:
+preview first, then apply. The preview expires after two minutes, because the numbers move as the
+player keeps earning and applying a stale plan takes an amount off somebody that no longer matches
+anything.
+
+The plan says which part came from exact minute-resolution memory and which from hourly summaries. A
+figure reversed to the hour is not the same claim as one reversed to the payout, and the panel does
+not pretend otherwise.
+
+## What it will not do
+
+- **It never recommends a punishment.** Guidance says what to investigate; you decide what to do.
+- **It never shows a reading without what normal looks like.** "0.4% variation" means nothing on its
+  own.
+- **An absent automation score is not a zero.** It means too little mining has been recorded to say
+  anything, and the panel says so.
+- **It cannot switch itself off.** The request would succeed, the server would stop, and the reply
+  would never arrive. Use `/xwarden addons disable Dashboard` in game.
+
+## Building it yourself
+
+Requires JDK 17 and Maven; Node is downloaded by the build. Build
+[X-WardenAPI](https://github.com/Drawethree/X-WardenAPI) first.
+
+```bash
+mvn clean package
+```
+
+`-Dfrontend.skip=true` is a compile-time shortcut only — `package` refuses to produce a jar without
+the UI, because such a jar starts, answers `/api`, and 404s every page.
