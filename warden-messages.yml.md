@@ -1,0 +1,316 @@
+```yaml
+# =============================================================================
+#  X-Warden messages
+# =============================================================================
+#  Every line is MiniMessage: https://docs.advntr.dev/minimessage/format.html
+#  Set a line to "" to silence it completely - an empty line sends nothing at
+#  all, not a bare prefix.
+#
+#  The "guidance" block near the bottom is what staff read when they open a
+#  finding. It tells a moderator what to do next. It deliberately never tells
+#  them to punish anybody: Warden reports, staff decide.
+# =============================================================================
+
+prefix: "<dark_red><bold>X-WARDEN <dark_gray>| <gray>"
+
+no-permission: "<red>You do not have permission to do that."
+players-only: "<red>Only a player can use that."
+unknown-player: "<red>No player named <white>%player%</white> has ever joined."
+player-offline: "<red><white>%player%</white> is not online."
+module-off: "<red>The <white>%module%</white> module is switched off in warden.yml."
+reloaded: "<green>Configuration reloaded."
+reload-failed: "<red>Reload failed. Check the console."
+bad-duration: "<red>'<white>%input%</white>' is not a duration. Try 30m, 2h or 1d."
+teleported: "<green>Teleported to <white>%player%</white>."
+
+# --- how serious a finding is ------------------------------------------------
+#  Shown next to every finding so that a number reads as a judgement rather than
+#  as a licence. Confidence 85+ is critical, 70+ strong, 50+ worth a look.
+severity:
+  critical: "near certain"
+  strong: "strong"
+  worth-a-look: "worth a look"
+  weak: "weak"
+
+# --- alerts ------------------------------------------------------------------
+#  Sent to anyone holding xprison.warden.alerts. Kept to four short lines,
+#  because staff read this in a busy chat window.
+alert-header: "%severity_colour%%severity_symbol% <white><bold>%player%</bold> <dark_gray>| <gray>%check% <dark_gray>(%severity%, %confidence%% sure)"
+alert-bug-header: "<dark_red>⚑ <white><bold>Warden found a bug</bold> <dark_gray>| <gray>%check%"
+alert-summary: "<dark_gray>  <gray>%summary%"
+alert-reading: "<dark_gray>   • <gray>%label%: <white>%value% <dark_gray>- %verdict%"
+alert-fact: "<dark_gray>   • <gray>%label%: <white>%value%"
+alert-more: "<dark_gray>   • <gray>and <white>%count%</white> more - open the report to see them all"
+# The hover text carries no tags of its own on purpose. X-Prison's renderer ends a
+# tag at the first '>' without regard for quotes, so a nested tag inside a quoted
+# argument makes the whole line arrive as literal text.
+alert-open: "<dark_gray>  <yellow><click:run_command:'/xwarden report %player%'><hover:show_text:'Open the full report for %player%'>[ Click to investigate ]</hover></click>"
+
+frozen: "<red>You have been frozen by staff. Wait where you are."
+# Shown instead when actions.freeze-minutes is set, so the player knows it ends by itself.
+frozen-timed: "<red>You have been frozen for <white>%minutes%</white> minutes. Wait where you are."
+unfrozen: "<green>You are free to move again."
+# Shown when --apply is used before a preview of the same player and window.
+rollback-preview-first: "<red>Preview it first: <white>/xwarden rollback %player% %minutes%m</white>, then repeat with <white>--apply</white>."
+rollback-working: "<gray>Working out what <white>%player%</white> was paid..."
+rollback-applied: "<green>Rollback applied to <white>%player%</white>. It is recorded in the ledger."
+preset-write-failed: "<red>Could not write <white>%preset%</white> into warden.yml. Check the file is not read-only."
+unknown-subcommand: "<red>There is no <white>%input%</white> command."
+unknown-module: "<red>There is no module called <white>%module%</white>. Try: <white>%modules%</white>."
+scan-is-server-wide: "<gray>A scan covers everybody, so <white>%input%</white> was ignored."
+verify-nothing-pending: "<gray>Nothing is waiting on a code from you right now."
+# What Warden did about a finding, in words rather than as the internal name.
+action:
+  log: "recorded it only"
+  alert: "told staff"
+  command: "ran the configured commands"
+  freeze: "froze them"
+  kick: "removed them"
+  ban: "banned them"
+
+# --- the multiplier audit breakdown -------------------------------------------
+# The stages a payout passes through, in the order they are applied.
+audit:
+  base: "Base amount"
+  low-band: "After enchant rewards"
+  high-band: "After skins, quality and multipliers"
+  effective: "Multipliers module reports"
+  residual: "Unexplained residual"
+  total: "Total factor"
+  credited: "Credited"
+  not-measured: "not measured"
+
+# --- rollback wording ---------------------------------------------------------
+# Everything the rollback preview and the applied rollback say about themselves.
+rollback:
+  note-skipped-earlier: "Skipped an earlier rollback entry of %amount% %currency%."
+  note-from-memory: "%minutes% minutes of mining income came from memory and are exact."
+  note-from-hourly: "The window reaches back before %count% hourly summaries, so that part is accurate to the hour, not to the payout. Mining income from before the last restart is only present if persist-hourly-income was on."
+  note-balances-only: "This reverses balances only. Anything already bought with the money stays bought."
+  outcome-no-economy: "This economy cannot be adjusted from here; nothing was changed."
+  outcome-removed: "Removed %amount% %currency%."
+  outcome-returned: "Returned %amount% %currency%."
+  outcome-remove-failed: "Could not remove %amount% %currency%."
+  outcome-return-failed: "Could not return %amount% %currency%."
+  outcome-nothing: "Nothing to reverse in that window."
+
+# --- calibrate ---------------------------------------------------------------
+calibrate-started: "<green>Measuring your players for the next <white>%until%</white>. Check in with <white>/xwarden calibrate</white>."
+calibrate-stopped: "<gray>Calibration stopped. Nothing was changed."
+calibrate-idle: "<gray>Not calibrating. Start with <white>/xwarden calibrate start 1d</white> and let people mine normally."
+calibrate-header: "<gray>Calibration: <white>%players%</white> players so far, <white>%remaining%</white> to go."
+calibrate-line: "<gray>  %baseline%<dark_gray>: <white>%current%</white> <dark_gray>-> <white>%suggested%</white> <dark_gray>(%samples% readings) %verdict%"
+calibrate-not-enough: "<gray>Not enough yet. Needs at least <white>%players%</white> different players before it will suggest anything."
+calibrate-apply-hint: "<gray>Happy with those? <white>/xwarden calibrate apply</white> writes them into warden.yml."
+calibrate-applied: "<green>Wrote <white>%count%</white> baselines and reloaded. Watch your scores for a day."
+calibrate-write-failed: "<red>Could not write the baselines into warden.yml. Check the file is not read-only."
+usage-unfreeze: "<gray>Usage: <white>/xwarden unfreeze <player>"
+unfreeze-done: "<green>Released the freeze on <white>%player%</white>."
+unfreeze-not-frozen: "<gray><white>%player%</white> is not frozen."
+kick-reason: "<red>Removed by X-Warden<newline><gray>Check: <white>%check%"
+ban-reason: "<red>Banned by X-Warden<newline><gray>Check: <white>%check%"
+
+# --- verification challenge --------------------------------------------------
+challenge-issued: "<yellow>Quick check: type <white>/xwarden verify %code%</white> within <white>%seconds%</white> seconds to carry on mining."
+challenge-passed: "<green>Thanks. Carry on."
+challenge-wrong: "<red>That code does not match. Look again."
+
+# --- watch -------------------------------------------------------------------
+watch-on: "<green>Now watching <white>%player%</white>. Every payout of theirs is audited in full."
+watch-off: "<gray>No longer watching <white>%player%</white>."
+
+# --- audit -------------------------------------------------------------------
+audit-header: "<gold>Multiplier chain for <white>%player%</white> <dark_gray>(<white>%currency%</white>)"
+audit-line: "<dark_gray> - <gray>%label%: <white>%value%"
+audit-footer: "<dark_gray>The skins, quality and multipliers stages share an event priority in the core, so they are measured together and cannot be told apart."
+audit-unavailable: "<gray>Payouts cannot be measured through <white>%economy%</white>. Install X-Prison for full multiplier auditing."
+audit-pending: "<gray>Nothing measured for <white>%player%</white> yet. Their next payout will be, so run this again once they have mined."
+
+# --- scan --------------------------------------------------------------------
+scan-started: "<gray>Scanning every inventory and registered container..."
+scan-finished: "<green>Scan complete. <white>%items%</white> tracked items, <white>%duplicates%</white> duplicated across <white>%copies%</white> places."
+
+# --- violation levels --------------------------------------------------------
+vl-header: "<gold>Violation levels for <white>%player%</white>"
+vl-line: "<dark_gray> - <gray>%module%: <white>%vl%"
+vl-reset: "<green>Cleared every violation level for <white>%player%</white>."
+
+# --- linked accounts ---------------------------------------------------------
+links-header: "<gold>Accounts possibly linked to <white>%player%</white>"
+links-line: "<dark_gray> - <white>%player% <dark_gray>(<white>%confidence%%</white>) <gray>%signals%"
+links-footer: "<yellow>This is for a person to judge. Warden never acts on it."
+links-none: "<gray>Nothing linked to <white>%player%</white> above the confidence floor."
+
+# --- rollback ----------------------------------------------------------------
+rollback-preview: "<gold>Rollback preview for <white>%player%</white>, last <white>%minutes%</white> minutes. <gray>Nothing has been changed."
+rollback-applying: "<red>Applying rollback for <white>%player%</white>, last <white>%minutes%</white> minutes."
+rollback-line: "<dark_gray> - <gray>%direction% <white>%amount% %currency%"
+rollback-counts: "<dark_gray> - <gray>from <white>%rows%</white> transactions and <white>%buckets%</white> mining summaries"
+rollback-note: "<dark_gray> ! <gray>%note%"
+rollback-dry-run: "<yellow>Add <white>--apply</white> to actually make these changes."
+rollback-nothing: "<gray>Nothing to reverse in that window."
+rollback-disabled: "<red>Rollback is switched off in warden.yml."
+rollback-too-long: "<red>That window is longer than the configured maximum of <white>%max%</white> minutes."
+
+# --- presets -----------------------------------------------------------------
+preset-current: "<gray>Running the <white>%preset%</white> preset. Available: <white>%presets%</white>."
+preset-changed: "<green>Switched to the <white>%preset%</white> preset and reloaded."
+preset-unknown: "<red>There is no preset called <white>%preset%</white>. Available: <white>%presets%</white>."
+
+# --- usage -------------------------------------------------------------------
+usage-report: "<red>Usage: <white>/xwarden report [player]"
+usage-watch: "<red>Usage: <white>/xwarden watch [player]"
+usage-audit: "<red>Usage: <white>/xwarden audit [player]"
+usage-rollback: "<red>Usage: <white>/xwarden rollback [player] [duration] [--apply]"
+usage-vl: "<red>Usage: <white>/xwarden vl [player] [reset]"
+usage-verify: "<red>Usage: <white>/xwarden verify [code]"
+
+help:
+  - "<dark_gray><strikethrough>                                        "
+  - "<red><bold>X-WARDEN <gray>- what you can ask it"
+  - "<gray>/xwarden <dark_gray>- <white>the hub menu"
+  - "<gray>/xwarden flags [module] <dark_gray>- <white>everything flagged, worst first"
+  - "<gray>/xwarden report <player> <dark_gray>- <white>one screen on one player"
+  - "<gray>/xwarden watch <player> <dark_gray>- <white>audit every payout of theirs, live"
+  - "<gray>/xwarden audit <player> <dark_gray>- <white>where their last payout came from"
+  - "<gray>/xwarden scan <dark_gray>- <white>sweep every inventory for duplicates now"
+  - "<gray>/xwarden rollback <player> <time> [--apply] <dark_gray>- <white>preview a balance reversal, then commit it"
+  - "<gray>/xwarden links [player] <dark_gray>- <white>accounts that look related"
+  - "<gray>/xwarden vl <player> [reset] <dark_gray>- <white>violation levels"
+  - "<gray>/xwarden unfreeze <player> <dark_gray>- <white>let a frozen player go"
+  - "<gray>/xwarden calibrate [start|status|apply|stop] <dark_gray>- <white>measure your own players"
+  - "<gray>/xwarden preset [name] <dark_gray>- <white>switch preset and reload"
+  - "<gray>/xwarden reload <dark_gray>- <white>reload the configuration"
+  - "<dark_gray>Only the commands your rank can run are listed."
+  - "<dark_gray><strikethrough>                                        "
+
+# =============================================================================
+#  WHAT TO DO
+# =============================================================================
+#  Shown on the evidence screen under each finding. Written for a moderator who
+#  has never heard of a coefficient of variation.
+#
+#  These deliberately never say "ban them". A statistical check is not entitled
+#  to an opinion on somebody's account, and a line that says otherwise is the
+#  line a refund request will quote back at you. If you want yours to be more
+#  decisive, that is your call to make here.
+# =============================================================================
+
+guidance:
+
+  default:
+    - "<yellow><bold>What to do"
+    - "<gray>Read the measurements above before acting."
+    - "<gray>Warden reports; the decision is yours."
+
+  # --- automation ---
+  composite-score:
+    - "<yellow><bold>What to do"
+    - "<gray>Watch them for five minutes before acting."
+    - "<gray>Speak to them. If the camera reading jumps"
+    - "<gray>the moment you do, it was a person who was"
+    - "<gray>concentrating, not a macro."
+    - ""
+    - "<gray>A hardware clicker cannot be proven from"
+    - "<gray>timing alone. The readings that matter are"
+    - "<gray>camera movement and unbroken session."
+
+  challenge-failed:
+    - "<yellow><bold>What to do"
+    - "<gray>They did not answer a prompt while mining."
+    - "<gray>Somebody who walked away fails this exactly"
+    - "<gray>like a macro does, so check whether they had"
+    - "<gray>chat hidden before you read anything into it."
+
+  # --- integrity ---
+  duplicate-item:
+    - "<yellow><bold>What to do"
+    - "<gray>This one is proof, not a guess. The same item"
+    - "<gray>cannot exist in two places by playing normally."
+    - ""
+    - "<gray>Remove one copy, then find out how they did it"
+    - "<gray>- the method almost certainly still works."
+    - "<gray>Check the locations listed above first."
+
+  circulation-anomaly:
+    - "<yellow><bold>What to do"
+    - "<gray>More of this item exists than last sweep found."
+    - ""
+    - "<gray>Warden cannot see your give commands, crates"
+    - "<gray>or kits, so those look identical to a duplicate."
+    - "<gray>Rule those out before treating it as one."
+
+  # --- economy ---
+  invariant-guard:
+    - "<yellow><bold>What to do"
+    - "<gray>This is a defect, not a player."
+    - "<gray>Something handed the economy a number it"
+    - "<gray>cannot use, and Warden refused it."
+    - ""
+    - "<gray>Send this line to the author of whichever"
+    - "<gray>plugin the cause points at."
+
+  vanished-payout:
+    - "<yellow><bold>What to do"
+    - "<gray>A player earned money and received nothing."
+    - "<gray>Something converted the amount through a"
+    - "<gray>double and lost it on the way."
+    - ""
+    - "<gray>This is a defect. Nobody is cheating, and"
+    - "<gray>somebody is quietly losing income."
+
+  multiplier-mismatch:
+    - "<yellow><bold>What to do"
+    - "<gray>One payout was multiplied further than your"
+    - "<gray>configured ceiling allows."
+    - ""
+    - "<gray>Run <white>/xwarden audit %player%</white> first - it shows"
+    - "<gray>which stage produced the number. If it is a"
+    - "<gray>legitimate stack of everything you sell, raise"
+    - "<gray>the ceiling in warden.yml instead."
+
+  income-per-block:
+    - "<yellow><bold>What to do"
+    - "<gray>Each block paid them far more than the same"
+    - "<gray>block pays everyone else right now."
+    - ""
+    - "<gray>Check which mine they are in first. The only"
+    - "<gray>player in a high tier mine looks exactly"
+    - "<gray>like this and is doing nothing wrong."
+
+  balance-velocity:
+    - "<yellow><bold>What to do"
+    - "<gray>They earned far faster than anyone else in"
+    - "<gray>the last fifteen minutes."
+    - ""
+    - "<gray>Open their recent transactions. A single"
+    - "<gray>large sale or an incoming payment explains"
+    - "<gray>most of these."
+
+  circular-payment:
+    - "<yellow><bold>What to do"
+    - "<gray>Money went round in a circle and came back."
+    - ""
+    - "<gray>That is either laundering or an alt farm"
+    - "<gray>consolidating - but friends trading back and"
+    - "<gray>forth produce the same shape. Check whether"
+    - "<gray>the accounts are linked before deciding."
+
+  lifetime-spike:
+    - "<yellow><bold>What to do"
+    - "<gray>They earned more in one window than in their"
+    - "<gray>entire recorded history before it."
+    - ""
+    - "<gray>Every new player looks like this, and so does"
+    - "<gray>everyone during your first days with Warden"
+    - "<gray>installed. Check how long it has been running."
+
+  # --- network ---
+  linked-accounts:
+    - "<yellow><bold>What to do"
+    - "<gray>These accounts look related."
+    - ""
+    - "<gray>Warden will never act on this, and neither"
+    - "<gray>should you on its own. Siblings share a house."
+    - "<gray>Use it to decide where to look, not what to do."
+```

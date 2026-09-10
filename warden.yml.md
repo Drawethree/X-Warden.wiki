@@ -1,0 +1,728 @@
+```yaml
+# =============================================================================
+#  X-Warden - anti-abuse for prison servers
+# =============================================================================
+#
+#  Every message in warden-messages.yml is MiniMessage. Menus live in
+#  warden-gui.yml. Reload with /xwarden reload.
+#
+#  HOW TO READ THIS FILE
+#
+#  Each check has the same six settings:
+#
+#    enabled       whether the check runs at all
+#    sensitivity   1.0 is the preset default. BELOW 1.0 is stricter (it flags
+#                  sooner), ABOVE 1.0 is more forgiving. Change this before you
+#                  change anything else.
+#    min-samples   how much data the check needs before it is allowed to have an
+#                  opinion. A check below its minimum is silent, not lenient.
+#    action        LOG, ALERT, COMMAND, KICK or BAN. See "actions" below.
+#    vl-threshold  how much violation level has to build up before the action
+#                  fires. Until then the check only logs.
+#    vl-decay      how much violation level drains away per minute.
+#
+#  A single flag adds (confidence / 100) to the violation level. So a check with
+#  vl-threshold 5 needs roughly five confident flags before it acts, and with
+#  vl-decay 1.0 a player who stops for five minutes is back to zero.
+#
+#  THE ONE RULE WORTH KEEPING
+#
+#  A banned paying customer is a refund, a bad review and an evening you will not
+#  get back. Every statistical check here ships on ALERT for that reason. Watch
+#  what your own server produces for a week before you give anything a punishment.
+#  The single exception is duplicate-item, which is proof rather than statistics.
+#
+# =============================================================================
+
+enabled: true
+
+# Which bundled preset the thresholds start from: lenient, balanced or strict.
+# Anything you set in this file overrides the preset. Switch with /xwarden preset.
+#
+#   lenient   flags only what is impossible to argue with. Small servers, or a
+#             server whose owner would rather miss a cheater than annoy a player.
+#   balanced  the default. Conservative, and never punishes on its own.
+#   strict    tighter thresholds and shorter patience. Only worth running once
+#             you have watched balanced on your own server and found it quiet.
+preset: balanced
+
+command:
+  # The command is /xwarden, with /warden and /wd already registered as
+  # aliases in plugin.yml. This block records them for the freeze check, which
+  # has to let a frozen player answer a verification prompt.
+  name: xwarden
+  aliases:
+    - warden
+    - wd
+
+# Worlds Warden ignores completely: no mining measured, no findings raised. Useful for a creative
+# or build world where none of this means anything.
+disabled-worlds: []
+#  - creative
+#  - build
+
+# -----------------------------------------------------------------------------
+#  Storage
+# -----------------------------------------------------------------------------
+storage:
+  #   auto   share X-Prison's database when the core is installed, and use
+  #          Warden's own H2 file when it is not. One database to back up.
+  #   h2     always Warden's own embedded file, even alongside X-Prison.
+  #   mysql  a MySQL server, for a network sharing findings between servers.
+  #
+  # H2 rather than SQLite because it is pure Java - SQLite ships per-platform
+  # native binaries that fail on musl and on some ARM hosts - and because it is
+  # what the test suite runs against, so the storage path you get is the one
+  # that is actually tested.
+  type: auto
+  # File name for h2, inside this folder. The .mv.db suffix is added for you.
+  file: warden
+  mysql:
+    host: localhost
+    port: 3306
+    database: warden
+    user: root
+    password: ""
+
+# How long a recorded flag is kept before it is deleted. The flag history is what
+# /xwarden report and the inbox read, so this is how far back staff can look.
+violation-retention-days: 60
+
+# -----------------------------------------------------------------------------
+#  Alerts
+# -----------------------------------------------------------------------------
+alerts:
+  permission: xwarden.alerts
+  # Flags below this confidence never reach staff chat. They are still recorded
+  # and still visible in /xwarden flags.
+  min-confidence: 40
+  console-echo: true
+  # Repeat alerts for the same player and the same check are suppressed for this
+  # long, so one determined macro does not bury every other finding.
+  throttle-seconds: 5
+  sound:
+    enabled: true
+    name: BLOCK_NOTE_BLOCK_PLING
+
+# -----------------------------------------------------------------------------
+#  Discord webhook
+# -----------------------------------------------------------------------------
+#  Leave the url empty to keep this off. Only high-severity findings are sent.
+webhook:
+  enabled: false
+  url: ""
+  min-confidence: 80
+  timeout-millis: 5000
+  embed:
+    title: "X-Warden flag: %check%"
+    description: "**Player:** %player%\n**Module:** %module%\n**Confidence:** %confidence%%\n**Action:** %action%\n\n%summary%"
+    # Decimal, not hex. 15158332 is red.
+    colour: 15158332
+
+# =============================================================================
+#  MODULES
+# =============================================================================
+#  A module set to enabled: false registers no listeners and runs no tasks. It
+#  costs nothing. Turning off everything but economy is a supported way to run
+#  Warden.
+# =============================================================================
+
+modules:
+
+  # ---------------------------------------------------------------------------
+  #  ECONOMY - invariants, ledger, multiplier auditing, anomaly detection
+  # ---------------------------------------------------------------------------
+  economy:
+    enabled: true
+
+    ledger:
+      # The ledger is what makes /xwarden rollback and the player report possible.
+      # Turning it off keeps the invariant guard and the alerts but leaves you
+      # with no history to look at afterwards.
+      enabled: true
+
+      # WHAT IS WRITTEN TO DISK, AND WHAT IS NOT
+      #
+      # Mining pays out through the same event thousands of times a second. Two
+      # hundred miners across two currencies would be roughly half a million rows
+      # a day if every payout window were stored, and almost every one of those
+      # rows is read once by an anomaly check five minutes later and then never
+      # again. So mining income lives in three tiers:
+      #
+      #   in memory   minute-by-minute, for the last memory-window-minutes. This
+      #               is what the anomaly checks and a recent rollback read.
+      #   on disk     one row per player per currency per HOUR, written when that
+      #               hour closes. Sixty times fewer rows and sixty times fewer
+      #               writes than storing every window.
+      #   on disk     one running total row per player per currency, updated in
+      #               place. Bounded by how many players you have, not by time.
+      #
+      # Individual transactions - pay, shop, withdraw, admin give, gambling - are
+      # always written as their own rows. They are the forensic record, they are
+      # what rollback reverses precisely, and they are low volume.
+
+      # How often the in-memory accumulator is folded into the tiers above.
+      bucket-seconds: 60
+
+      # How many minutes of minute-resolution income to keep in memory. This is
+      # the window in which a rollback is exact to the payout rather than to the
+      # hour. Roughly 200 players x 2 currencies x this many entries, so 90 is a
+      # few tens of thousands of small records.
+      memory-window-minutes: 90
+      # A hard ceiling on that store, so a server that never restarts cannot grow
+      # it without limit.
+      memory-window-max-entries: 250000
+
+      # Write the hourly rollups at all. Turning this off means mining income
+      # exists only in memory: anomaly checks and recent rollbacks still work
+      # exactly the same, but a restart erases mining history and a rollback
+      # cannot reach back past it. The running totals are still kept either way,
+      # so the lifetime-spike check keeps working.
+      persist-hourly-income: true
+
+      # Individual transactions kept this long.
+      retention-days: 30
+      # Hourly mining summaries kept this long. One row per player per currency
+      # per hour, so this can be generous.
+      income-retention-days: 90
+
+    audit:
+      # X-Prison has no single method that resolves a total multiplier. Skins,
+      # pickaxe quality, enchant rewards and the multipliers module each change
+      # the payout at their own stage, so Warden measures the payout at four
+      # points on its way through instead of trying to recompute it.
+      #
+      # This is the busiest event in the plugin, so it is sampled: one payout in
+      # this many is measured in full. /xwarden audit and /xwarden watch always
+      # measure, regardless of this number.
+      #
+      # Lowering this to 1 audits everything. On a large server that is real CPU.
+      sample-rate: 200
+      # A payout multiplied more than this many times over its base value is
+      # reported. Prison multipliers stack multiplicatively, so a legitimate
+      # total of a few thousand is normal on an OP server - this is set to catch
+      # a stacking bug, not a well-equipped player.
+      #
+      # FALSE POSITIVE: a player who genuinely holds a global event multiplier, a
+      # personal booster, a rank multiplier, a maxed skin and a high pickaxe
+      # quality all at once. If that combination is possible on your server,
+      # raise this number rather than lowering it.
+      multiplier-ceiling: 1000000.0
+      # Multipliers only ever scale a payout up. A stage that returns less than
+      # this fraction of what went into it has lost money to rounding, which is a
+      # defect in whatever did it and is reported as a bug rather than as a player.
+      multiplier-loss-tolerance: 0.999
+
+    ceiling:
+      # A hard cap on how far a single payout may exceed its own base value.
+      # Zero disables it, which is the default.
+      #
+      # BE CAREFUL: switching this on turns off audit sampling, because a cap has
+      # to see every payout to enforce it. Expect the cost of sample-rate: 1.
+      # It also silently reduces a legitimate payout that crosses the line, so
+      # set it well above anything your economy actually produces, or not at all.
+      multiple: 0.0
+
+    rollback:
+      enabled: true
+      # The longest window /xwarden rollback will consider, in minutes.
+      max-minutes: 1440
+
+    anomaly:
+      # How much recent history the peer checks look at, in minutes.
+      #
+      # Everything below - income per block, balance velocity, the lifetime
+      # spike and the payment rings - measures a player over this window. Too
+      # short and a single lucky payout dominates it; too long and a burst of
+      # cheating is averaged away by an honest afternoon.
+      #
+      # Worth matching roughly to how long one of your mine cycles takes.
+      window-minutes: 15
+      # How often the peer checks run, in seconds.
+      interval-seconds: 300
+      # The longest chain of payments treated as a laundering ring: A pays B,
+      # B pays C, C pays A. A ring of five is invisible at 4.
+      #
+      # FALSE POSITIVE: a large gang that genuinely trades among itself will
+      # form rings. Raise this only if you are prepared to read what it finds.
+      max-payment-ring: 4
+      # A check that compares a player against the rest of the server needs a
+      # rest of the server to compare them to. Below this many measured players,
+      # the peer checks stay silent rather than guessing.
+      #
+      # On a server that rarely has 25 people mining at once, lower this - but
+      # know that the smaller the population, the noisier the comparison.
+      velocity-population-min: 25
+      # How far above the server median income-per-block a player has to sit
+      # before it is worth a look, as a percentage.
+      #
+      # FALSE POSITIVE: somebody mining a genuinely richer mine than everybody
+      # else, or the first player to reach a new rank. Both look identical to
+      # this check until the rest of the server catches up.
+      expected-payout-tolerance-percent: 35
+
+    # Checks the sell prices at startup and names anything obviously wrong: a
+    # negative price, a price that is not a number, or a region paying wildly
+    # more than the global price for the same block. It reports; it does not
+    # change anything. X-Prison only - Vault has no prices to check.
+    shop-sanity-check: true
+    # How many times the global price a sell region may pay before the check
+    # says something at startup.
+    #
+    # FALSE POSITIVE: a legitimate high-prestige mine that genuinely pays far
+    # more than spawn. Raise it rather than turning the check off, so a real
+    # typo somewhere else is still caught.
+    shop-region-factor-limit: 25.0
+
+    # -------------------------------------------------------------------------
+    #  Without X-Prison
+    # -------------------------------------------------------------------------
+    #  Vault publishes no events, so nothing can be inspected before it lands
+    #  and no payout can be measured while it is being multiplied. Warden falls
+    #  back to reading balances and working backwards, which supports:
+    #
+    #      the ledger, balance velocity, lifetime spike, income per block
+    #
+    #  and cannot support:
+    #
+    #      the invariant guard      nothing to refuse an amount at
+    #      vanished payouts         same reason
+    #      multiplier auditing      no stages to measure between
+    #      circular payments        Vault never says who paid whom
+    #
+    #  Warden names the missing ones in the console at startup rather than
+    #  running them on inference. Install X-Prison for the full set.
+    vault:
+      # How often balances are read. Lower is more precise about when money
+      # moved and costs more; two changes inside one interval are seen as one
+      # movement either way.
+      #
+      # Read on the server thread, because a Vault economy is under no
+      # obligation to be thread safe, and spread across ticks so a full server
+      # is never read in a single one.
+      poll-seconds: 10
+
+    checks:
+
+      # Rejects NaN, infinity, negative credits and absurd magnitudes at the
+      # boundary, before they reach a balance.
+      #
+      # This one is not about players at all. Anything it catches is a defect in
+      # the core or in an addon, and it is reported as a bug notice, never as a
+      # violation against whoever happened to be standing there. Leave it on.
+      invariant-guard:
+        enabled: true
+        sensitivity: 1.0
+        min-samples: 1
+        action: ALERT
+        vl-threshold: 1.0
+        vl-decay: 0.0
+
+      # A payout that starts positive and is credited as zero without being
+      # cancelled. That is what a NaN looks like after the core has converted it
+      # through a double. Also a bug notice, not an accusation.
+      vanished-payout:
+        enabled: true
+        sensitivity: 1.0
+        min-samples: 1
+        action: ALERT
+        vl-threshold: 1.0
+        vl-decay: 0.0
+
+      # A single payout multiplied further than multiplier-ceiling allows.
+      #
+      # FALSE POSITIVE: a legitimate stack of every multiplier your server sells
+      # at once. Check /xwarden audit on the player before acting - it prints
+      # exactly which stage produced the number.
+      multiplier-mismatch:
+        enabled: true
+        sensitivity: 1.0
+        min-samples: 1
+        action: ALERT
+        vl-threshold: 3.0
+        vl-decay: 0.5
+
+      # Income per block far above what the same block pays everybody else right
+      # now. Measured against the live server distribution, not a fixed number,
+      # so it does not go stale when the server prestiges.
+      #
+      # FALSE POSITIVE: the only player in a high-tier mine.
+      income-per-block:
+        enabled: true
+        sensitivity: 1.0
+        min-samples: 500
+        action: ALERT
+        vl-threshold: 4.0
+        vl-decay: 0.4
+
+      # Earning more in fifteen minutes than nearly everyone else on the server.
+      #
+      # FALSE POSITIVE: your best player having a good session, or somebody who
+      # just sold a full backpack they spent an hour filling.
+      balance-velocity:
+        enabled: true
+        sensitivity: 1.0
+        min-samples: 25
+        action: ALERT
+        vl-threshold: 4.0
+        vl-decay: 0.4
+
+      # Money moving in a circle and returning to where it started, which is
+      # either an exploit being laundered or an alt farm consolidating.
+      #
+      # FALSE POSITIVE: friends trading back and forth, or a gang pooling money
+      # and redistributing it.
+      circular-payment:
+        enabled: true
+        sensitivity: 1.0
+        min-samples: 1
+        action: ALERT
+        vl-threshold: 3.0
+        vl-decay: 0.3
+
+      # A gain larger than the player's entire recorded history before it.
+      #
+      # FALSE POSITIVE: any new player, and everyone on the day you install
+      # Warden, because their recorded history starts empty. This check is worth
+      # far more in week two than in week one.
+      lifetime-spike:
+        enabled: true
+        sensitivity: 1.0
+        min-samples: 1
+        action: ALERT
+        vl-threshold: 2.0
+        vl-decay: 0.2
+
+  # ---------------------------------------------------------------------------
+  #  INTEGRITY - item identity, duplicate detection, circulation
+  # ---------------------------------------------------------------------------
+  integrity:
+    enabled: true
+
+    fingerprint:
+      # Prison pickaxes already carry an identity of their own, so Warden reads
+      # it rather than adding a second one.
+      pickaxes: true
+      # Stamp other items with an identity of Warden's own, so duplicates of them
+      # can be proven the same way. Items are stamped as they are found during a
+      # sweep, so an item nobody has touched since you enabled this stays
+      # unstamped until the next sweep sees it.
+      #
+      # Off by default, because stamping everything costs memory and scan time for
+      # items nobody duplicates. Name only what is worth money on your server.
+      custom-items: false
+      # Which materials to stamp when custom-items is on.
+      #
+      # ONLY UNSTACKABLE ITEMS CAN BE FINGERPRINTED. An identity lives in the
+      # item's metadata, so splitting a stamped stack would hand both halves the
+      # same one and report a duplicate nobody created. Anything that stacks is
+      # skipped, and named in the console at startup so you know it was.
+      custom-materials: []
+      #  - ELYTRA
+      #  - NETHERITE_PICKAXE
+      #  - NETHERITE_SWORD
+      #  - NETHERITE_CHESTPLATE
+
+    scan:
+      # How often every online inventory, ender chest and registered container is
+      # swept for the same identity appearing twice.
+      interval-minutes: 15
+      # How many players are read per server tick during that sweep. Reading a
+      # full server in one tick is a visible hitch, so the sweep is spread out.
+      # Lower is gentler and takes longer; 25 finishes a 200-player server in
+      # eight ticks.
+      batch-size: 25
+
+    circulation:
+      # Tracks how many of each fingerprinted item class exist between sweeps.
+      #
+      # BE AWARE: Warden cannot see legitimate sources. It does not know that you
+      # ran a give command or that a crate paid out, so it measures RAW growth and
+      # every increase looks unexplained. The check's min-samples below is
+      # therefore a tolerance, not a sample count - set it above however many
+      # items your server hands out between sweeps. It ships on LOG for this
+      # reason. Turn it off if your server gives items out in bulk.
+      #
+      # Recorded once per duplicate sweep, so it follows scan.interval-minutes
+      # above rather than having a schedule of its own.
+      enabled: true
+
+    lag:
+      # Duplicate attempts often ride deliberately induced lag. When the server
+      # dipped below this TPS in the run-up to a scan, findings from that scan
+      # are raised in priority. This never produces a flag on its own.
+      tps-threshold: 17.0
+      window-seconds: 120
+
+    retention-days: 30
+
+    checks:
+
+      # The same item identity existing in two places at once.
+      #
+      # There is no arrangement of legitimate play that produces this, which is
+      # why it is the only check in Warden that ships above ALERT is even
+      # worth considering. It is still ALERT by default, because you should see
+      # it work on your own server before you let it act.
+      #
+      # NOT A FALSE POSITIVE, but worth knowing: an addon that stores items
+      # without registering a container source is invisible here, so a duplicate
+      # hidden inside it is missed rather than mis-reported.
+      duplicate-item:
+        enabled: true
+        sensitivity: 1.0
+        min-samples: 1
+        action: ALERT
+        # Below 0.95, which is what one finding of this check is worth, so the
+        # very first duplicate acts. A threshold of 1.0 reads like "one
+        # violation" and is not: a check contributes its confidence as a
+        # fraction, so a 95%-confident finding adds 0.95 and the first one
+        # would fall short and quietly downgrade itself to LOG.
+        vl-threshold: 0.9
+        vl-decay: 0.0
+        commands: []
+        #  - "warn %player% Duplicate item detected"
+
+      # More of a fingerprinted item class in circulation than the last sweep found.
+      #
+      # FALSE POSITIVE: anything that legitimately creates items - a give command,
+      # a crate payout, a kit. Warden cannot see any of those, so they all look
+      # like growth. min-samples is how much growth to tolerate before saying
+      # anything. This is the noisiest check in Warden; LOG is the right
+      # setting for it until you know what your own server produces.
+      circulation-anomaly:
+        enabled: true
+        sensitivity: 1.0
+        min-samples: 5
+        action: LOG
+        vl-threshold: 2.0
+        vl-decay: 0.1
+
+  # ---------------------------------------------------------------------------
+  #  AUTOMATION - autoclickers, macros, AFK mining
+  # ---------------------------------------------------------------------------
+  #  WHAT THIS CAN AND CANNOT DO, PLAINLY
+  #
+  #  Speed is not the signal. Consistency is. A person's timing wanders; a macro's
+  #  does not, and a macro that adds random jitter on a fixed loop still repeats
+  #  that loop in a way a person never does.
+  #
+  #  A hardware autoclicker - a weighted mouse, a soldered switch - CANNOT be
+  #  reliably told apart from a fast human on timing data alone. Nothing here
+  #  pretends otherwise. What does separate it is the combination of a camera
+  #  that never drifts, a session that never breaks, and no chat, no commands and
+  #  no inventory for an hour. Those three carry real weight in the score below
+  #  for exactly that reason.
+  #
+  #  Treat the score as a reason to go and look, not as a verdict.
+  # ---------------------------------------------------------------------------
+  automation:
+    enabled: true
+
+    # How many recent block breaks are kept per player. Fixed size - it does not
+    # grow. Larger sees longer patterns and uses more memory per miner.
+    sample-size: 200
+    # No score is produced below this many breaks. A short burst of concentration
+    # looks exactly like a macro; three hundred breaks does not.
+    min-samples-for-score: 60
+    # Resolution of the timing histogram.
+    interval-buckets: 16
+
+    # Below this gap between breaks, in milliseconds, the SERVER is setting the
+    # pace and not the player.
+    #
+    # Blocks break on tick boundaries, so a gap is always a multiple of about
+    # 50ms. A player fast enough to break one block per tick has no room left to
+    # vary - every gap is identical, and a person and a macro produce exactly the
+    # same numbers. On an OP prison, where a maxed pickaxe is the point of the
+    # server, that is most of your players.
+    #
+    # When most of a player's gaps sit at or below this, the three timing signals
+    # go quiet instead of scoring, in the same way a check below its minimum
+    # sample count stays quiet. Camera movement, session continuity and movement
+    # repetition still run - and those are what catch a clicker at tick speed
+    # anyway.
+    #
+    # Raise it if your server runs below 20 TPS often enough that a tick is
+    # longer than 50ms. Set it to 0 to switch the guard off entirely, which will
+    # flag anybody with a fast enough pickaxe.
+    tick-floor-millis: 55
+
+    # WHAT AN ORDINARY PLAYER LOOKS LIKE
+    #
+    # Every signal scores what it measured against one of these, and staff are
+    # shown the same number as "ordinary players: ...". A player at or beyond
+    # the baseline contributes nothing to the score; the closer to zero they
+    # are, the more machine-like they read.
+    #
+    # These ship as sensible starting points, not as truths about your server.
+    # Run /xwarden calibrate to measure them from your own players - a server
+    # of 1x1 tunnel miners and a server of open-pit miners do not look alike,
+    # and a baseline guessed for the wrong one is how a real player gets flagged.
+    baselines:
+      # Timing variation: how much the gap between breaks wanders. The single
+      # strongest signal. FALSE POSITIVE: a player on a very stable connection
+      # mining one uniform block type wanders less than most.
+      timing-variation: 0.25
+      # Timing spread: how much of a natural rhythm the intervals cover.
+      # FALSE POSITIVE: short sessions on one block type look narrow.
+      timing-spread: 0.70
+      # Camera movement, in degrees per break. FALSE POSITIVE: a player mining a
+      # 1x1 tunnel barely turns, which is why the variety baseline below carries
+      # the signal rather than this one alone.
+      camera-degrees: 2.0
+      # Camera variety: how much the turns differ from each other. Near zero is
+      # the hardware-autoclicker tell - the same small turn, over and over.
+      camera-variety: 0.50
+      # Minutes of unbroken mining with no chat, command, inventory or teleport
+      # before this reads as fully machine-like. FALSE POSITIVE: a focused
+      # player on a grind server. Raise it if an hour of silence is ordinary.
+      session-minutes: 60.0
+      # Blocks of movement between breaks below which the player counts as
+      # standing perfectly still.
+      movement-blocks: 0.01
+
+    # /xwarden calibrate measures the baselines above from your own players.
+    #
+    # Start it, let people mine normally for a day, then read what it found and
+    # decide. It never changes anything on its own, it ignores anyone exempt or
+    # already scoring above the threshold, and it refuses to suggest anything
+    # until enough different people have contributed - a baseline taken from
+    # three players is the same guess you started with.
+    calibration:
+      min-players: 5
+      min-samples: 200
+    # How often every tracked player is scored. This runs off the main thread.
+    analysis-interval-seconds: 30
+    # A gap this long between breaks ends the session and clears the samples.
+    idle-reset-seconds: 300
+
+    # The composite score, 0 to 100, that counts as suspicious.
+    #
+    # For scale, against the reference sessions in the test suite: an ordinary
+    # player scores 4, a macro that adds random jitter inside a fixed loop
+    # scores 69, and a flat autoclicker scores 100. The gap is deliberately
+    # wide - every signal is measured against what an ordinary player produces,
+    # so a person contributes almost nothing to it.
+    score-threshold: 60
+    # And how many consecutive windows it has to stay there before anything is
+    # reported. One window is never enough: a person mining one flat stretch is a
+    # person concentrating. A machine is still flat three windows later.
+    sustained-windows: 3
+
+    periodicity:
+      min-lag: 2
+      max-lag: 40
+
+    # What each signal contributes. These are relative - they do not need to sum
+    # to one. Set a weight to 0 to switch that signal off entirely.
+    signal-weights:
+      # Timing variation. The strongest single signal: macros collapse toward zero.
+      interval-variance: 0.30
+      # How spread out the timings are. Catches regularity that survives jitter.
+      interval-entropy: 0.15
+      # Whether the timing pattern repeats on a fixed loop. This is what catches
+      # a macro that randomises within a cycle.
+      periodicity: 0.20
+      # Whether the camera ever moves. A person drifts; a clicker on a static
+      # screen does not. Weighted heavily because it is the best hardware signal.
+      rotation-entropy: 0.20
+      # How long the player has mined with no chat, command, inventory or teleport.
+      session-continuity: 0.10
+      # Whether movement between breaks repeats. Catches the jump loop and the
+      # water bucket, which defeat any check that only asks whether they moved.
+      movement-pattern: 0.05
+
+    challenge:
+      # On a sustained high score, send the player a code they have to type back.
+      # Not answering is strong evidence and requires no accusation.
+      #
+      # Off by default because some owners would rather never interrupt a paying
+      # player, and because a player genuinely away from the keyboard fails it
+      # exactly like a macro does.
+      enabled: false
+      score-trigger: 85
+      timeout-seconds: 60
+      cooldown-minutes: 30
+
+    checks:
+
+      # The composite score, sustained across several windows.
+      #
+      # FALSE POSITIVE: a player using a mine that resets on a fixed timer, in a
+      # long session, holding the mouse button down. Look at the per-signal
+      # breakdown in /xwarden report before doing anything - if only the timing
+      # signals are high and the camera moved, it is a person.
+      composite-score:
+        enabled: true
+        sensitivity: 1.0
+        min-samples: 60
+        action: ALERT
+        vl-threshold: 3.0
+        vl-decay: 0.5
+        commands: []
+
+      # A verification prompt that went unanswered.
+      #
+      # FALSE POSITIVE: somebody who walked away mid-session, or whose chat is
+      # hidden. Never make this a ban.
+      challenge-failed:
+        enabled: true
+        sensitivity: 1.0
+        min-samples: 1
+        action: ALERT
+        vl-threshold: 2.0
+        vl-decay: 0.5
+
+  # ---------------------------------------------------------------------------
+  #  NETWORK - linked accounts
+  # ---------------------------------------------------------------------------
+  #  This module has no punishment setting, and there is no way to add one. There
+  #  is no responsible way to ban somebody for who else uses their connection, so
+  #  the code to do it does not exist. It produces a report for a person to read.
+  # ---------------------------------------------------------------------------
+  network:
+    enabled: true
+
+    # Addresses are never stored. What is stored is a hash of the address under a
+    # salt generated on first start and kept in network-salt.txt, which never
+    # leaves this server. Set this to false to store nothing at all - the other
+    # signals still work, just less well.
+    store-address-hash: true
+    retention-days: 30
+    analysis-interval-minutes: 30
+
+    # Pairs below this confidence are not stored or shown.
+    min-confidence: 60
+    # Two accounts joining within this many seconds of each other counts as
+    # joining together.
+    join-correlation-seconds: 120
+
+    # When two accounts count as mining alike enough to be the same hands.
+    #
+    # Both have to be scoring above min-score first. Without that floor, two
+    # ordinary players who both score near zero "match" each other - and every
+    # other ordinary player on the server, which is everybody.
+    automation-match:
+      min-score: 40
+      max-difference: 5
+
+    # What each signal contributes to the confidence figure.
+    signal-weights:
+      # Same connection. Strong, but a VPN defeats it and a shared house
+      # produces it honestly - which is exactly why this is never acted on.
+      address: 0.45
+      join-timing: 0.15
+      payments: 0.20
+      locale: 0.05
+      automation: 0.15
+
+    checks:
+      linked-accounts:
+        enabled: true
+        sensitivity: 1.0
+        min-samples: 1
+        action: LOG
+        vl-threshold: 999.0
+        vl-decay: 0.0
+```

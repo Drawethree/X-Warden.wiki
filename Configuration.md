@@ -4,9 +4,12 @@ Three files in `plugins/X-Warden/`, all reloadable with `/xwarden reload`.
 
 | File | What it holds |
 |---|---|
-| `warden.yml` | modules, checks, thresholds, actions, storage, alerts, webhook |
-| `warden-gui.yml` | every staff menu — items, slots, materials, lore |
-| `warden-messages.yml` | every line staff or players see, including the guidance text |
+| [`warden.yml`](warden.yml) | modules, checks, thresholds, actions, storage, alerts, webhook |
+| [`warden-gui.yml`](warden-gui.yml) | every staff menu — items, slots, materials, lore |
+| [`warden-messages.yml`](warden-messages.yml) | every line staff or players see, including the guidance text |
+
+Each links to the shipped file in full, so you can read a setting and its notes without opening the
+jar.
 
 Every file is heavily commented, and **every threshold carries a written note saying what a false
 positive on that check looks like**. That note is the part owners actually need.
@@ -21,8 +24,9 @@ positive on that check looks like**. That note is the part owners actually need.
 have not changed that key yourself** — set something by hand and it stays yours, through every preset
 switch and every update.
 
-The presets live inside the jar and are not editable. Copy the values you want into `warden.yml`
-instead, where they will then outrank any preset.
+The presets live inside the jar and are not editable, but you can read them here:
+[lenient](lenient.yml) · [balanced](balanced.yml) · [strict](strict.yml). Copy the values you want
+into `warden.yml` instead, where they will then outrank any preset.
 
 ## Per-check settings
 

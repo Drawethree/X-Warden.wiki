@@ -14,6 +14,16 @@
 * [Linked Accounts](Linked-Accounts)
 * [Calibration](Calibration)
 
+### Default Files
+* [_warden.yml_](warden.yml)
+* [_warden-gui.yml_](warden-gui.yml)
+* [_warden-messages.yml_](warden-messages.yml)
+
+### Presets
+* [_lenient.yml_](lenient.yml)
+* [_balanced.yml_](balanced.yml)
+* [_strict.yml_](strict.yml)
+
 ### Support
 * [FAQ & Troubleshooting](Frequently-Asked-Questions---Troubleshooting)
 

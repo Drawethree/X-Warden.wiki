@@ -1,0 +1,54 @@
+```yaml
+# Lenient - flags only what is difficult to argue with.
+#
+# For a small server, or one whose owner would rather miss a cheater than
+# interrupt a paying player. Checks need more evidence, tolerate more, and take
+# longer to build up a violation level.
+modules:
+  economy:
+    audit:
+      sample-rate: 400
+      multiplier-ceiling: 100000000.0
+    anomaly:
+      velocity-population-min: 40
+      expected-payout-tolerance-percent: 80
+    checks:
+      multiplier-mismatch:
+        sensitivity: 2.0
+        vl-threshold: 6.0
+      income-per-block:
+        sensitivity: 2.0
+        min-samples: 2000
+        vl-threshold: 8.0
+      balance-velocity:
+        sensitivity: 2.0
+        min-samples: 40
+        vl-threshold: 8.0
+      circular-payment:
+        sensitivity: 1.5
+        vl-threshold: 6.0
+      lifetime-spike:
+        sensitivity: 2.0
+        vl-threshold: 4.0
+  integrity:
+    scan:
+      interval-minutes: 30
+      batch-size: 15
+    checks:
+      circulation-anomaly:
+        min-samples: 50
+        vl-threshold: 5.0
+  automation:
+    score-threshold: 75
+    sustained-windows: 5
+    min-samples-for-score: 150
+    checks:
+      composite-score:
+        sensitivity: 1.6
+        min-samples: 150
+        vl-threshold: 6.0
+      challenge-failed:
+        vl-threshold: 4.0
+  network:
+    min-confidence: 75
+```

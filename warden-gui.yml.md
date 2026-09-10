@@ -1,0 +1,365 @@
+```yaml
+# =============================================================================
+#  X-Warden menus
+# =============================================================================
+#  Names and lore are MiniMessage. Item options on every entry:
+#
+#    material           any Bukkit material name
+#    name               the item name
+#    lore               a list of lines
+#    slot / slots       where it goes; a single slot or a list
+#    custom_model_data  for resource packs
+#    glow               true to add the enchant shimmer
+#    head-texture       a base64 texture, for PLAYER_HEAD
+#
+#  Set slot: -1 to hide a button rather than deleting the entry - a deleted
+#  entry falls back to the bundled one.
+#
+#  The line %entries% in a lore list is replaced by whatever the menu has to say
+#  there: the evidence, the ledger, the linked accounts. Delete it and that
+#  content is not shown.
+#
+#  Slots are checked at startup. A collision or a slot past the end of the menu
+#  is named in the console.
+# =============================================================================
+
+menus:
+
+  hub:
+    title: "<dark_red>Warden"
+    rows: 3
+    items:
+      filler:
+        enabled: true
+        material: GRAY_STAINED_GLASS_PANE
+        name: " "
+      inbox:
+        material: WRITABLE_BOOK
+        slot: 11
+        name: "<red><bold>Flags"
+        lore:
+          - "<gray>Everything flagged, worst first."
+          - ""
+          - "<gray>Findings recorded: <white>%flags%"
+          - ""
+          - "<yellow>Click to open."
+      links:
+        material: PLAYER_HEAD
+        slot: 13
+        name: "<red><bold>Linked accounts"
+        lore:
+          - "<gray>Accounts that look related."
+          - ""
+          - "<yellow>For a person to judge."
+          - "<yellow>Warden never acts on this."
+          - ""
+          - "<yellow>Click to open."
+      scan:
+        material: SPYGLASS
+        slot: 15
+        name: "<red><bold>Scan for duplicates"
+        lore:
+          - "<gray>Sweep every inventory, ender chest"
+          - "<gray>and registered container now."
+          - ""
+          - "<yellow>Click to run."
+      modules:
+        material: COMPARATOR
+        slot: 22
+        name: "<gray><bold>Modules"
+        lore:
+          - "%entries%"
+      close:
+        material: BARRIER
+        slot: 26
+        name: "<red>Close"
+
+  inbox:
+    title: "<dark_red>Warden <dark_gray>| <gray>Flags (%filter%)"
+    rows: 6
+    # Drawn instead of the rows when there is nothing to show. A fresh install
+    # would otherwise open on a box of grey glass with no explanation.
+    empty:
+      material: PAPER
+      slot: 22
+      name: "<green>Nothing flagged"
+      lore:
+        - "<gray>Warden has raised no findings"
+        - "<gray>under this filter."
+        - ""
+        - "<dark_gray>On a new install several checks stay"
+        - "<dark_gray>quiet for the first day while they"
+        - "<dark_gray>gather enough data to have an opinion."
+
+    flag-slots:
+      - 10
+      - 11
+      - 12
+      - 13
+      - 14
+      - 15
+      - 16
+      - 19
+      - 20
+      - 21
+      - 22
+      - 23
+      - 24
+      - 25
+      - 28
+      - 29
+      - 30
+      - 31
+      - 32
+      - 33
+      - 34
+    items:
+      filler:
+        enabled: true
+        material: GRAY_STAINED_GLASS_PANE
+        name: " "
+      flag:
+        # Warden colours this row by how serious the finding is; the material
+        # below is only the fallback if that colour is unavailable.
+        material: PAPER
+        # custom_model_data: 2001
+        name: "%severity_colour%%severity_symbol% <white>%player% <dark_gray>| <gray>%check%"
+        lore:
+          - "<gray>%summary%"
+          - ""
+          - "%entries%"
+          - ""
+          - "<dark_gray>%severity% - %confidence%% sure - %time%"
+          - "<dark_gray>Warden did: %action%"
+          - ""
+          - "<yellow>Click for the evidence and what to do."
+
+      filter:
+        material: HOPPER
+        slot: 48
+        name: "<gray>Filter: <white>%filter%"
+        lore:
+          - "<yellow>Click to cycle through the modules."
+      previous-page:
+        material: ARROW
+        slot: 45
+        name: "<gray>Page %page% of %pages%"
+      next-page:
+        material: ARROW
+        slot: 53
+        name: "<gray>Page %page% of %pages%"
+      back:
+        material: BARRIER
+        slot: 49
+        name: "<red>Back"
+
+  report:
+    title: "<dark_red>Warden <dark_gray>| <gray>%player%"
+    rows: 6
+    items:
+      filler:
+        enabled: true
+        material: GRAY_STAINED_GLASS_PANE
+        name: " "
+      automation:
+        material: CLOCK
+        slot: 11
+        name: "<red><bold>Mining rhythm"
+        lore:
+          - "<gray>Score: <white>%score%<gray>/100"
+          - "<gray>Breaks measured: <white>%samples%"
+          - "<gray>Session: <white>%session%"
+          - ""
+          - "%entries%"
+          - ""
+          - "<yellow>A reason to look, not a verdict."
+      economy:
+        material: GOLD_INGOT
+        slot: 13
+        name: "<red><bold>Money"
+        lore:
+          - "<gray>Violation level: <white>%vl%"
+          - ""
+          - "<gray>Last hour:"
+          - "%entries%"
+      integrity:
+        material: CHEST
+        slot: 15
+        name: "<red><bold>Items"
+        lore:
+          - "%entries%"
+      links:
+        material: PLAYER_HEAD
+        slot: 29
+        name: "<red><bold>Linked accounts"
+        lore:
+          - "%entries%"
+      flags:
+        material: WRITABLE_BOOK
+        slot: 31
+        name: "<red><bold>Flag history"
+        lore:
+          - "%entries%"
+          - ""
+          - "<yellow>Click for the inbox."
+      reset-vl:
+        material: LIME_DYE
+        slot: 33
+        name: "<green>Clear violation levels"
+        lore:
+          - "<gray>Sets every level for this player"
+          - "<gray>back to zero. The flags themselves"
+          - "<gray>stay in the history."
+      back:
+        material: BARRIER
+        slot: 49
+        name: "<red>Back"
+
+  evidence:
+    title: "<dark_red>Evidence <dark_gray>| <gray>%check%"
+    rows: 5
+    items:
+      filler:
+        enabled: true
+        material: GRAY_STAINED_GLASS_PANE
+        name: " "
+      summary:
+        material: PAPER
+        # custom_model_data: 1001
+        slot: 4
+        name: "%severity_colour%%severity_symbol% <white>%player% <dark_gray>| <gray>%check%"
+        lore:
+          - "%entries%"
+      readings:
+        material: SPYGLASS
+        # custom_model_data: 1002
+        slot: 20
+        name: "<white><bold>What Warden measured"
+        lore:
+          - "%entries%"
+          - ""
+          - "<dark_gray>Each line shows what this player did"
+          - "<dark_gray>next to what ordinary players do."
+      guidance:
+        material: OAK_SIGN
+        # custom_model_data: 1003
+        slot: 24
+        name: "<yellow><bold>What to do next"
+        lore:
+          - "%entries%"
+          - ""
+          - "<dark_gray>Reword this in warden-messages.yml"
+      player:
+        material: PLAYER_HEAD
+        # custom_model_data: 1004
+        slot: 38
+        name: "<white>Full report on %player%"
+        lore:
+          - "<gray>Mining rhythm, money, items and linked"
+          - "<gray>accounts, all on one screen."
+          - ""
+          - "<yellow>Click to open."
+      teleport:
+        material: ENDER_PEARL
+        # custom_model_data: 1005
+        slot: 39
+        name: "<white>Go to %player%"
+        lore:
+          - "<gray>They are currently <white>%online%<gray>."
+          - ""
+          - "<gray>Nothing beats watching somebody mine for"
+          - "<gray>a minute before deciding."
+          - ""
+          - "<yellow>Click to teleport."
+      watch:
+        material: ENDER_EYE
+        # custom_model_data: 1006
+        slot: 41
+        name: "<white>Watch %player%"
+        lore:
+          - "<gray>Audits every payout of theirs in full"
+          - "<gray>instead of sampling, and reports it live."
+          - ""
+          - "<yellow>Click to turn watching on or off."
+      clear-level:
+        material: LIME_DYE
+        # custom_model_data: 1007
+        slot: 42
+        name: "<green>Mark as handled"
+        lore:
+          - "<gray>Clears this player's violation levels, so"
+          - "<gray>an old finding stops counting towards the"
+          - "<gray>next one."
+          - ""
+          - "<gray>The finding itself stays in the history."
+          - ""
+          - "<yellow>Click to clear."
+      back:
+        material: BARRIER
+        # custom_model_data: 1008
+        slot: 36
+        name: "<red>Back to flags"
+
+  links:
+    title: "<dark_red>Warden <dark_gray>| <gray>Linked accounts"
+    rows: 6
+    empty:
+      material: PAPER
+      slot: 22
+      name: "<green>No linked accounts"
+      lore:
+        - "<gray>Nothing has correlated above the"
+        - "<gray>confidence floor in warden.yml."
+        - ""
+        - "<dark_gray>Warden never acts on this by itself."
+
+    link-slots:
+      - 10
+      - 11
+      - 12
+      - 13
+      - 14
+      - 15
+      - 16
+      - 19
+      - 20
+      - 21
+      - 22
+      - 23
+      - 24
+      - 25
+      - 28
+      - 29
+      - 30
+      - 31
+      - 32
+      - 33
+      - 34
+    items:
+      filler:
+        enabled: true
+        material: GRAY_STAINED_GLASS_PANE
+        name: " "
+      link:
+        material: PLAYER_HEAD
+        name: "<red>%first% <dark_gray>+ <red>%second%"
+        lore:
+          - "<gray>Confidence: <white>%confidence%%"
+          - "<gray>Because: <white>%signals%"
+          - "<gray>Worked out: <white>%time%"
+          - ""
+          - "<yellow>Warden never acts on this."
+          - "<yellow>Click to open the first account."
+      previous-page:
+        material: ARROW
+        slot: 45
+        name: "<gray>Page %page% of %pages%"
+      next-page:
+        material: ARROW
+        slot: 53
+        name: "<gray>Page %page% of %pages%"
+      back:
+        material: BARRIER
+        slot: 49
+        name: "<red>Back"
+```

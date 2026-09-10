@@ -1,0 +1,58 @@
+```yaml
+# Strict - tighter thresholds and shorter patience.
+#
+# Worth running only after balanced has been quiet on your own server for a
+# while. Nothing here punishes on its own either: raising the action on a check
+# is always a deliberate edit in warden.yml, never something a preset does for
+# you.
+modules:
+  economy:
+    audit:
+      sample-rate: 50
+      multiplier-ceiling: 50000.0
+    anomaly:
+      velocity-population-min: 15
+      expected-payout-tolerance-percent: 20
+    checks:
+      multiplier-mismatch:
+        sensitivity: 0.7
+        vl-threshold: 2.0
+      income-per-block:
+        sensitivity: 0.7
+        min-samples: 250
+        vl-threshold: 2.5
+      balance-velocity:
+        sensitivity: 0.7
+        min-samples: 15
+        vl-threshold: 2.5
+      circular-payment:
+        sensitivity: 0.8
+        vl-threshold: 2.0
+      lifetime-spike:
+        sensitivity: 0.8
+        vl-threshold: 1.0
+  integrity:
+    scan:
+      interval-minutes: 5
+      batch-size: 40
+    lag:
+      tps-threshold: 18.5
+    checks:
+      circulation-anomaly:
+        min-samples: 2
+        vl-threshold: 1.0
+  automation:
+    score-threshold: 50
+    sustained-windows: 2
+    min-samples-for-score: 40
+    analysis-interval-seconds: 20
+    checks:
+      composite-score:
+        sensitivity: 0.75
+        min-samples: 40
+        vl-threshold: 2.0
+      challenge-failed:
+        vl-threshold: 1.0
+  network:
+    min-confidence: 50
+```
