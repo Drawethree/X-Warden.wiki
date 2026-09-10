@@ -1,0 +1,99 @@
+# Configuration
+
+Three files in `plugins/X-Warden/`, all reloadable with `/xwarden reload`.
+
+| File | What it holds |
+|---|---|
+| `warden.yml` | modules, checks, thresholds, actions, storage, alerts, webhook |
+| `warden-gui.yml` | every staff menu — items, slots, materials, lore |
+| `warden-messages.yml` | every line staff or players see, including the guidance text |
+
+Every file is heavily commented, and **every threshold carries a written note saying what a false
+positive on that check looks like**. That note is the part owners actually need.
+
+## Presets
+
+```
+/xwarden preset lenient | balanced | strict
+```
+
+`balanced` is the default and is genuinely conservative. A preset supplies a value **only where you
+have not changed that key yourself** — set something by hand and it stays yours, through every preset
+switch and every update.
+
+The presets live inside the jar and are not editable. Copy the values you want into `warden.yml`
+instead, where they will then outrank any preset.
+
+## Per-check settings
+
+Every check has the same shape:
+
+```yaml
+duplicate-item:
+  enabled: true
+  sensitivity: 1.0     # BELOW 1.0 is stricter, ABOVE is more forgiving
+  min-samples: 1       # how much data before it may have an opinion
+  action: ALERT
+  vl-threshold: 0.9    # violation level before the action fires
+  vl-decay: 0.0        # how much drains away per minute
+  commands: []         # for action: COMMAND
+```
+
+**Change `sensitivity` before you change anything else.** It scales the whole check without you
+having to understand its internals.
+
+A finding adds `confidence / 100` to the violation level, so `vl-threshold: 3.0` needs roughly three
+confident findings before the action fires. Until then the check only logs.
+
+## Reloading
+
+`/xwarden reload` re-reads all three files and restarts the modules. **A reload can fail**: if a file
+will not parse, X-Warden says so and keeps the settings already in force rather than silently
+reverting everything to defaults.
+
+Three things need a **restart**, and X-Warden warns you rather than pretending otherwise:
+
+- `storage.*` — the database is opened once at startup
+- `modules.economy.ledger.memory-window-*`
+- `modules.economy.vault.poll-seconds`
+
+Reloading also restarts the modules, which clears in-flight automation sampling and the in-memory
+income window. That is harmless, but a rollback run immediately afterwards is accurate to the hour
+rather than to the payout.
+
+## Storage
+
+```yaml
+storage:
+  type: auto        # auto | h2 | mysql
+  file: warden      # -> plugins/X-Warden/warden.mv.db
+  mysql:
+    host: localhost
+    port: 3306
+    database: warden
+    user: root
+    password: ""
+```
+
+`auto` uses X-Prison's database when the core is installed, which keeps one database to back up
+instead of two, and its own H2 file otherwise.
+
+## Alerts
+
+```yaml
+alerts:
+  permission: xwarden.alerts
+  min-confidence: 40      # below this, recorded but never sent to chat
+  console-echo: true
+  throttle-seconds: 5     # per player, per check
+  sound:
+    enabled: true
+    name: BLOCK_NOTE_BLOCK_PLING
+```
+
+Findings below `min-confidence` are still recorded and still visible in `/xwarden flags`.
+
+## Webhook
+
+Leave `url` empty to keep it off. Only high-severity findings are sent. This is the **only** outbound
+connection X-Warden ever makes.

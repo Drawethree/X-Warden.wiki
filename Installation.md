@@ -1,0 +1,76 @@
+# Installation
+
+1. Drop `X-Warden-1.0.0.jar` into `plugins/`.
+2. Start the server.
+3. Type `/xwarden`.
+
+There is no step four. There are **no required dependencies** — X-Prison, Vault and PlaceholderAPI
+are all optional, and X-Warden works out what is present and says so in your console.
+
+## Requirements
+
+| | |
+|---|---|
+| Server | Paper 1.21.8 (H2 is fetched through Paper's `libraries:` block) |
+| Java | 17+ |
+| Folia | **not supported** — `folia-supported: false` is declared, rather than left to fail at runtime |
+| Database | its own H2 file by default, or MySQL, or X-Prison's database when the core is installed |
+
+## What it writes
+
+On first start, into `plugins/X-Warden/`:
+
+| File | What it is |
+|---|---|
+| `warden.yml` | modules, thresholds, actions, storage, webhook |
+| `warden-gui.yml` | the staff menus |
+| `warden-messages.yml` | every line staff or players see, including the guidance text |
+| `network-salt.txt` | the salt used to hash connection addresses; never leaves your server |
+| `warden.mv.db` | the database, unless you configured MySQL |
+
+> ⚠️ **`warden.mv.db` is the ledger, the violation history, the fingerprints and the sessions.**
+> Back it up. To regenerate a default config, delete the individual `.yml` file — never the folder.
+
+When an update adds a setting, it is merged into your `warden.yml` **with its comment** on the next
+start. A value you have already set is never changed by an update.
+
+## Reading the startup banner
+
+The banner is the whole install report. A healthy start looks like this:
+
+```
+X-Prison found. Using its database, text renderer and pickaxe identity,
+  and watching its currency events directly.
+Running on X-Prison, storing data in X-Prison's database.
+Economy data comes from X-Prison.
+Module economy / integrity / automation / network enabled.
+Preset 'balanced', 4 of 4 modules running. Settings are in plugins\X-Warden. Start with /xwarden.
+```
+
+Two lines are worth acting on if you see them:
+
+- **"Module economy is not running: no economy plugin is installed for it to watch."** Expected on a
+  server with neither X-Prison nor Vault. Install one to unlock the economy module.
+- **"Duplicate detection has nothing to watch."** You are running without X-Prison and have not named
+  any item classes. See [Integrity](Integrity).
+
+## Upgrading from the X-Prison addon
+
+X-Warden used to ship as an X-Prison addon. If you ran that build:
+
+1. Delete `plugins/X-Prison/addons/X-Prison-Warden-*.jar` — otherwise both load.
+2. Your old `xprison.warden.*` permissions keep working wherever you actually granted them.
+3. Your old config folder at `plugins/X-Prison/addons/Warden/` is **not** read. Copy across anything
+   you had tuned, and keep `network-salt.txt` if you want stored account links to stay comparable.
+
+## Giving staff access
+
+Nothing appears in chat until somebody holds the alerts permission:
+
+```
+/lp group mod permission set xwarden.admin true
+/lp group mod permission set xwarden.alerts true
+```
+
+See [Commands & Permissions](Commands-&-Permissions) for the full list, and give `xwarden.bypass` to
+staff and build accounts so their own testing never lands in the inbox.
