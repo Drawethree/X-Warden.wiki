@@ -63,16 +63,39 @@ A finding leads with how serious it is, says what happened in one sentence, and 
 readings that look wrong — each next to what an ordinary player looks like on the same measurement:
 
 ```
-⚠ Steve | composite-score (strong, 78% sure)
+⚠ Steve | composite-score (strong, 78% sure) #1841
   Steve broke 1,847 blocks over 41 minutes. 3 of 6 mining signals look more
   like a machine than a person.
-   • Timing variation: 0.4% - machine-like
-   • Camera movement: 0.02 degrees per break, 4% variety in the turns - machine-like
-   • Unbroken session: 41 minutes, no chat, command, inventory or teleport - unusual
-  [ Click to investigate ]
+   • Timing variation: 0.4% - machine-like (people: above 25%)
+   • Camera movement: 0.02 degrees per break, 4% variety - machine-like (people: above 2.0 degrees, and 50% variety)
+   • Unbroken session: 41 minutes, no chat, command, inventory or teleport - unusual (people: a break within 60 minutes)
+  [ Open this finding ] | [ Whole player ]
 ```
 
-Every word of that lives in `warden-messages.yml` and is yours to change.
+`[ Open this finding ]` opens that finding's evidence screen directly — the measurements, what
+ordinary players produce on each of them, and what to do next. Every word of the above lives in
+`warden-messages.yml` and is yours to change.
+
+## One cheater cannot bury the rest
+
+The checks that catch a live macro report again every analysis window for as long as it continues,
+which is what builds the violation level. Left as one row each, a single miner would be hundreds of
+rows in an evening and everybody else would fall off the end of the list.
+
+So the flag list counts them instead. Repeats of the same check on the same player are one row
+carrying the count and how long it has been going, and marking that row handled deals with every
+finding behind it:
+
+```
+⛔ Steve | break-speed                                          x47
+  Swinging faster than the server can deliver.
+  x47 - first seen 2h ago, still happening (30s ago)
+```
+
+Staff chat is throttled the same way, per player per module, so four automation checks saying the
+same thing arrive as one alert with a count of what was held back. A duplicated item or a money
+finding on that same player is a different module and still comes straight through — proof is never
+held back behind statistics.
 
 ## Privacy
 
