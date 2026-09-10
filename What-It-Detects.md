@@ -58,7 +58,11 @@
 ## How the automation score works
 
 Six signals, each scored against what an ordinary player produces on the same measurement, then
-weighted into one number from 0 to 100.
+weighted into one number from 0 to 100. A seventh, break speed, is measured and shown alongside them
+but reports on its own rather than into the score.
+
+Every one of them appears on every report. A signal with nothing to measure prints the reason in
+place of a reading rather than vanishing, because a missing row reads exactly like a clean one.
 
 | Signal | What it catches | Weight |
 |---|---|:--:|
@@ -68,6 +72,7 @@ weighted into one number from 0 to 100.
 | Camera movement | a clicker on a static screen: near-zero drift, or the same turn every time | 0.20 |
 | Unbroken session | uninterrupted mining with no chat, command, inventory or teleport | 0.10 |
 | Movement pattern | AFK defeats — jump loops, water buckets, micro-movement macros | 0.05 |
+| Break speed | swings per second above what the server can deliver — its own check, not part of the score | 0.00 |
 
 For scale, against the reference sessions in the test suite: **an ordinary player scores 4**, a macro
 that adds random jitter inside a fixed loop scores **69**, and a flat autoclicker scores **100**. The

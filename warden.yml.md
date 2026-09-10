@@ -585,6 +585,20 @@ modules:
     # flag anybody with a fast enough pickaxe.
     tick-floor-millis: 55
 
+    # The most deliberate pickaxe swings per second a player can physically ask
+    # the server for.
+    #
+    # Only real swings are counted - blocks an area enchant clears never reach
+    # this - so the ceiling is a property of the server, not of the pickaxe. A
+    # block breaks on a tick boundary, so 20 a second is everything the server
+    # can hand out; the default leaves headroom above that so only a rate the
+    # server could not have produced is reported.
+    #
+    # Unlike the baselines below, this is not a guess about your players and
+    # calibration does not touch it. Lower it only if you have a reason to cap
+    # swings below what the server allows.
+    max-breaks-per-second: 25.0
+
     # WHAT AN ORDINARY PLAYER LOOKS LIKE
     #
     # Every signal scores what it measured against one of these, and staff are
@@ -669,6 +683,11 @@ modules:
       # Whether movement between breaks repeats. Catches the jump loop and the
       # water bucket, which defeat any check that only asks whether they moved.
       movement-pattern: 0.05
+      # Break speed against max-breaks-per-second. Zero on purpose: a rate the
+      # server cannot deliver is a fact rather than a hint, so it is reported as
+      # its own check below instead of being averaged into a score. Give it a
+      # weight only if you want it to count towards the composite as well.
+      break-speed: 0.0
 
     challenge:
       # On a sustained high score, send the player a code they have to type back.
@@ -704,6 +723,21 @@ modules:
       # FALSE POSITIVE: somebody who walked away mid-session, or whose chat is
       # hidden. Never make this a ban.
       challenge-failed:
+        enabled: true
+        sensitivity: 1.0
+        min-samples: 1
+        action: ALERT
+        vl-threshold: 2.0
+        vl-decay: 0.5
+
+      # Swinging faster than max-breaks-per-second above.
+      #
+      # Reported once per mining session rather than every window, because the
+      # first reading already proves it.
+      #
+      # FALSE POSITIVE: a server running far below 20 TPS can deliver breaks in
+      # bursts once it catches up. Check your TPS before acting on this one.
+      break-speed:
         enabled: true
         sensitivity: 1.0
         min-samples: 1

@@ -7,6 +7,7 @@ Aliases: `/xwarden`, `/warden`, `/wd`.
 | Command | Needs | What it does |
 |---|---|---|
 | `/xwarden` | `xwarden.admin` | the hub menu |
+| `/xwarden resolve <id>` | `xwarden.admin` | mark one finding as handled so it leaves the flag list |
 | `/xwarden flags [module]` | `xwarden.admin` | everything flagged, worst first |
 | `/xwarden report <player>` | `xwarden.admin` | one screen: score, money, items, links, ledger |
 | `/xwarden watch <player>` | `+ xwarden.watch` | audit every payout of theirs, live |

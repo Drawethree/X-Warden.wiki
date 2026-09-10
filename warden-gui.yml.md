@@ -131,6 +131,7 @@ menus:
           - ""
           - "<dark_gray>%severity% - %confidence%% sure - %time%"
           - "<dark_gray>Warden did: %action%"
+          - "%resolved%"
           - ""
           - "<yellow>Click for the evidence and what to do."
 
@@ -140,6 +141,17 @@ menus:
         name: "<gray>Filter: <white>%filter%"
         lore:
           - "<yellow>Click to cycle through the modules."
+      # Findings a staff member has marked as handled leave the inbox. This is
+      # how they get back to them.
+      resolved-filter:
+        material: LIME_DYE
+        slot: 47
+        name: "<gray>Showing: <white>%showing%"
+        lore:
+          - "<gray>Handled findings leave this list so"
+          - "<gray>staff can work through what is left."
+          - ""
+          - "<yellow>Click to show or hide them."
       previous-page:
         material: ARROW
         slot: 45
@@ -281,17 +293,32 @@ menus:
           - "<gray>instead of sampling, and reports it live."
           - ""
           - "<yellow>Click to turn watching on or off."
+      # Marks this one finding as dealt with. It leaves the inbox, so staff can
+      # work through what is left instead of re-reading the same rows.
+      resolve:
+        material: LIME_CONCRETE
+        # custom_model_data: 1009
+        slot: 40
+        name: "<green>Mark as resolved"
+        lore:
+          - "<gray>Takes this finding out of the flag list"
+          - "<gray>and records who dealt with it."
+          - ""
+          - "<gray>It stays in the player's history, and in"
+          - "<gray>the list once you switch resolved back on."
+          - ""
+          - "<yellow>Click when you are done with it."
       clear-level:
         material: LIME_DYE
         # custom_model_data: 1007
         slot: 42
-        name: "<green>Mark as handled"
+        name: "<green>Clear violation levels"
         lore:
           - "<gray>Clears this player's violation levels, so"
           - "<gray>an old finding stops counting towards the"
           - "<gray>next one."
           - ""
-          - "<gray>The finding itself stays in the history."
+          - "<gray>The findings themselves stay in the history."
           - ""
           - "<yellow>Click to clear."
       back:

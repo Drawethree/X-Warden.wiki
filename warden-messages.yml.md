@@ -139,6 +139,12 @@ vl-header: "<gold>Violation levels for <white>%player%</white>"
 vl-line: "<dark_gray> - <gray>%module%: <white>%vl%"
 vl-reset: "<green>Cleared every violation level for <white>%player%</white>."
 
+# --- resolving findings ------------------------------------------------------
+flag-resolved: "<green>Flag <white>#%id%</white> on <white>%player%</white> marked as handled."
+flag-already-resolved: "<gray>Flag <white>#%id%</white> was already handled by somebody else."
+flag-not-found: "<red>There is no flag with id <white>%id%</white>."
+usage-resolve: "<gray>Usage: <white>/xwarden resolve <id></white>. The id is on the finding in <white>/xwarden flags</white>."
+
 # --- linked accounts ---------------------------------------------------------
 links-header: "<gold>Accounts possibly linked to <white>%player%</white>"
 links-line: "<dark_gray> - <white>%player% <dark_gray>(<white>%confidence%%</white>) <gray>%signals%"
@@ -182,6 +188,7 @@ help:
   - "<gray>/xwarden links [player] <dark_gray>- <white>accounts that look related"
   - "<gray>/xwarden vl <player> [reset] <dark_gray>- <white>violation levels"
   - "<gray>/xwarden unfreeze <player> <dark_gray>- <white>let a frozen player go"
+  - "<gray>/xwarden resolve <id> <dark_gray>- <white>mark one finding as handled"
   - "<gray>/xwarden calibrate [start|status|apply|stop] <dark_gray>- <white>measure your own players"
   - "<gray>/xwarden preset [name] <dark_gray>- <white>switch preset and reload"
   - "<gray>/xwarden reload <dark_gray>- <white>reload the configuration"
@@ -225,6 +232,15 @@ guidance:
     - "<gray>Somebody who walked away fails this exactly"
     - "<gray>like a macro does, so check whether they had"
     - "<gray>chat hidden before you read anything into it."
+
+  break-speed:
+    - "<yellow><bold>What to do"
+    - "<gray>They asked the server for more swings than it"
+    - "<gray>can hand out. Area enchants are not counted"
+    - "<gray>here, so a good pickaxe does not cause this."
+    - ""
+    - "<gray>Check your TPS first: a server catching up"
+    - "<gray>after a lag spike delivers breaks in bursts."
 
   # --- integrity ---
   duplicate-item:
