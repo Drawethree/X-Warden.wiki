@@ -178,7 +178,7 @@ menus:
         slot: 13
         name: "<red><bold>Money"
         lore:
-          - "<gray>Violation level: <white>%vl%"
+          - "<gray>Violation level: <white>%vl%</white> across <white>%currencies%</white> currencies"
           - ""
           - "<gray>Last hour:"
           - "%entries%"
@@ -299,6 +299,81 @@ menus:
         # custom_model_data: 1008
         slot: 36
         name: "<red>Back to flags"
+
+  # Every currency a player has moved or been flagged on, opened from the money
+  # panel of their report.
+  currencies:
+    title: "<dark_red>Warden <dark_gray>| <gray>%player%'s money"
+    rows: 5
+    currency-slots: [10, 11, 12, 13, 14, 15, 16, 19, 20, 21, 22, 23, 24, 25]
+    filler:
+      enabled: true
+      material: GRAY_STAINED_GLASS_PANE
+    currency:
+      material: GOLD_INGOT
+      name: "<gold>%currency%"
+      lore:
+        - "<gray>Violation level: <white>%level%"
+        - ""
+        - "<gray>In the last hour:"
+        - "<gray>  In: <green>+%credited%"
+        - "<gray>  Out: <red>-%debited%"
+        - "<gray>  Net: <white>%net%"
+        - "<dark_gray>  %entries% transactions"
+        - ""
+        - "<yellow>Click for detail"
+    summary:
+      material: BOOK
+      slot: 40
+      name: "<red>Across all currencies"
+      lore:
+        - "<gray>Currencies seen: <white>%currencies%"
+        - "<gray>Total violation level: <white>%vl%"
+        - ""
+        - "<dark_gray>Levels are counted per currency, so"
+        - "<dark_gray>laundering tokens does not build a"
+        - "<dark_gray>level against money earned honestly."
+    empty:
+      material: PAPER
+      slot: 22
+      name: "<green>No money movement"
+      lore:
+        - "<gray>Nothing has moved and nothing has"
+        - "<gray>been flagged in the last hour."
+    back:
+      material: ARROW
+      slot: 36
+      name: "<gray>Back"
+
+  # One currency on its own.
+  currency-detail:
+    title: "<dark_red>Warden <dark_gray>| <gray>%currency%"
+    rows: 5
+    filler:
+      enabled: true
+      material: GRAY_STAINED_GLASS_PANE
+    ledger:
+      material: PAPER
+      slot: 11
+      name: "<red>Transactions"
+      lore:
+        - "<gray>The last hour of <white>%currency%</white>."
+    flags:
+      material: REDSTONE
+      slot: 13
+      name: "<red>Findings"
+      lore:
+        - "<gray>Flagged against <white>%currency%</white>."
+    levels:
+      material: BLAZE_POWDER
+      slot: 15
+      name: "<red>Violation level: <white>%vl%"
+      lore:
+        - "<gray>Per check, for this currency only."
+    back:
+      material: ARROW
+      slot: 36
+      name: "<gray>Back"
 
   links:
     title: "<dark_red>Warden <dark_gray>| <gray>Linked accounts"

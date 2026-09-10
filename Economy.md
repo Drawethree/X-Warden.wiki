@@ -41,6 +41,21 @@ so rather than claiming a precision the platform does not offer.
 The full audit is **sampled**, because it rides the busiest event in the plugin. `/xwarden watch` and
 `/xwarden audit` force full-rate measurement on one player.
 
+## Every currency is its own population
+
+A player is compared against what **other people earned of the same currency**, never against a
+total. Summing tokens and money into one figure and ranking players by it is arithmetic on unrelated
+units — on a server where tokens outnumber money a thousand to one, it ranks players by which
+currency they happened to earn.
+
+Violation levels follow the same rule. Somebody laundering tokens does not build a level against the
+money they earn honestly, and the money panel on a player report opens a currency-by-currency
+breakdown: level, in, out, net and transaction count for each, and each one opens on its own with
+its ledger, its findings and its level per check.
+
+Payment rings are the exception — a payment edge carries no currency, so a ring is not attributable
+to one.
+
 ## Anomaly checks
 
 All of these stay **dormant until `min-samples` is reached** and log `warming up N/M` rather than
