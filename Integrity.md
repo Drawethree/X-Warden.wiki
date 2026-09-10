@@ -40,7 +40,20 @@ startup rather than letting you assume otherwise.
 
 ## Sweeps
 
-Every `scan.interval-minutes` (default 15), and on demand with `/xwarden scan`. The sweep reads
+Every `scan.interval-minutes` (default 15), and on demand with `/xwarden scan`. Set
+`scan.automatic: false` to sweep only on demand — though nobody remembers to run it at 3am.
+
+**Every sweep is written to the log file**, whether it found anything or not, so the record exists
+on the morning after. What staff are *told* is separate:
+
+```yaml
+    scan:
+      automatic: true
+      announce: found-only   # never | found-only | always
+```
+
+`found-only` is the default: a line when something was found, silence otherwise. `always` is useful
+for the first week, when you want to see it running. The sweep reads
 online players' inventories, ender chests and cursors, plus every registered `ContainerSource`, a few
 players per tick so a full server is never a visible hitch.
 

@@ -94,6 +94,10 @@ rollback:
   outcome-return-failed: "Could not return %amount% %currency%."
   outcome-nothing: "Nothing to reverse in that window."
 
+# Sent to staff after a scheduled sweep. See integrity.scan.announce in warden.yml.
+scan-announce-clean: "<dark_gray>[<gray>sweep<dark_gray>] <gray>%items% tracked items, nothing duplicated."
+scan-announce-found: "<red>[sweep] <white>%duplicates%</white> duplicated item(s) across <white>%copies%</white> places. <yellow>/xwarden flags integrity"
+
 # --- calibrate ---------------------------------------------------------------
 calibrate-started: "<green>Measuring your players for the next <white>%until%</white>. Check in with <white>/xwarden calibrate</white>."
 calibrate-stopped: "<gray>Calibration stopped. Nothing was changed."

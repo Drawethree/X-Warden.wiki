@@ -113,6 +113,33 @@ alerts:
 
 Findings below `min-confidence` are still recorded and still visible in `/xwarden flags`.
 
+## Log files
+
+Warden writes its own log to `plugins/X-Warden/logs/`, so its history is not buried in the
+server-wide `latest.log`.
+
+```
+logs/
+  latest.log          the session running right now
+  archive/            rolled copies, named by the day they cover
+  errors/errors.log   warnings and errors only
+```
+
+Everything is captured — sweep results, the staff audit trail (who rolled back a balance, who
+cleared a violation level), bug notices and the startup report. **`errors/errors.log` is the file to
+send with a support request.**
+
+```yaml
+logging:
+  enabled: true
+  level: INFO          # DEBUG, INFO, WARN, ERROR or OFF
+  max-file-kb: 4096    # rolls at this size, or when the day turns
+  retention-days: 14   # rolled files older than this are deleted at startup
+```
+
+Writing happens off the server thread. If the queue ever fills, lines are dropped rather than made
+to wait — a log is not worth a stall.
+
 ## Webhook
 
 Leave `url` empty to keep it off. Only high-severity findings are sent. This is the **only** outbound

@@ -105,6 +105,32 @@ alerts:
     name: BLOCK_NOTE_BLOCK_PLING
 
 # -----------------------------------------------------------------------------
+#  File logging
+# -----------------------------------------------------------------------------
+#  Warden writes its own log to plugins/X-Warden/logs/, so its history is not
+#  buried in the server-wide latest.log. Everything is captured: sweeps, the
+#  staff audit trail, bug notices and the startup report.
+#
+#    logs/
+#      latest.log          the session running right now
+#      archive/            rolled copies, named by the day they cover
+#      errors/errors.log   warnings and errors only - the file to send with a
+#                          support request
+#
+#  Writing happens off the server thread. If the queue ever fills, lines are
+#  dropped rather than made to wait, because a log is not worth a stall.
+# -----------------------------------------------------------------------------
+logging:
+  enabled: true
+  # DEBUG, INFO, WARN, ERROR or OFF. Independent of what the console shows.
+  level: INFO
+  # A file rolls into archive/ when it passes this size, or when the day turns.
+  max-file-kb: 4096
+  # Rolled files older than this are deleted on startup. Without it the archive
+  # becomes the largest thing Warden writes and the one nobody reads.
+  retention-days: 14
+
+# -----------------------------------------------------------------------------
 #  Discord webhook
 # -----------------------------------------------------------------------------
 #  Leave the url empty to keep this off. Only high-severity findings are sent.
@@ -424,6 +450,17 @@ modules:
       #  - NETHERITE_CHESTPLATE
 
     scan:
+      # Whether Warden sweeps on its own. Off means duplicates are only found
+      # when somebody runs /xwarden scan, which nobody remembers to do at 3am.
+      automatic: true
+      # What staff are told after a scheduled sweep.
+      #
+      #   never       nothing is announced; findings still alert as usual
+      #   found-only  a line only when something was found
+      #   always      a line every time, so you can see it is running
+      #
+      # Every sweep is written to the log file whatever this says.
+      announce: found-only
       # How often every online inventory, ender chest and registered container is
       # swept for the same identity appearing twice.
       interval-minutes: 15
