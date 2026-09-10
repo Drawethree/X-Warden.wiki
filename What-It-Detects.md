@@ -35,6 +35,9 @@
   pickaxe is the point of the server, and scoring it would flag most of your playerbase. Camera
   drift, session continuity and movement repetition still run, and those are what catch a clicker at
   tick speed anyway.
+- **Anything that stacks.** An identity lives in the item's metadata, so a stamped stack would hand
+  both halves the same identity the moment it was split - a duplicate nobody created. Only
+  unstackable items are fingerprinted, which is also why notes and bombs cannot be covered.
 - **Items belonging to players who are offline.** A sweep reads the inventories and ender chests of
   players who are *online*. Somebody who logs out is invisible until they come back.
 - **Items inside other items.** A shulker box is read as one item; what is inside it is not
@@ -44,10 +47,8 @@
 - **Duping inside storage that has not registered a `ContainerSource`.** Anything an addon holds is a
   blind spot until it registers one — see [Developer API](Developer-API). X-Prison Player Vaults
   ships with this integration built in.
-- **Currency notes and bombs, unless you ask for them.** Neither carries an identity of its own in
-  X-Prison, so nothing distinguishes two withdrawn notes of the same value. Naming their material in
-  `custom-materials` lets X-Warden stamp its own, which covers copies made *after* the stamp — a copy
-  made before it produces two unstamped items that then receive two different identities.
+- **Currency notes and bombs.** Both stack, and neither carries an identity of its own in
+  X-Prison, so nothing distinguishes two withdrawn notes of the same value.
 - **What money was spent on.** The ledger records balances, not purchases.
 - **Exploits inside another plugin's own logic.** It can report into X-Warden through the API, but
   X-Warden cannot see inside it.

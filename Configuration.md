@@ -45,6 +45,22 @@ having to understand its internals.
 A finding adds `confidence / 100` to the violation level, so `vl-threshold: 3.0` needs roughly three
 confident findings before the action fires. Until then the check only logs.
 
+## Thresholds worth knowing about
+
+Beyond the per-check settings, five numbers decide how the peer checks behave. All are commented in
+`warden.yml` with what a false positive on them looks like.
+
+| Setting | What it decides |
+|---|---|
+| `economy.anomaly.window-minutes` | how much history the peer checks measure a player over |
+| `economy.anomaly.interval-seconds` | how often they run |
+| `economy.anomaly.max-payment-ring` | the longest laundering chain that is still detected |
+| `economy.shop-region-factor-limit` | how far above the global price a sell region may pay before startup says so |
+| `network.automation-match.min-score` | how machine-like two accounts must both be before "identical mining fingerprint" counts |
+
+And in the automation module, `tick-floor-millis` decides below which gap the server is considered
+to be setting the pace rather than the player. See [Automation](Automation).
+
 ## Reloading
 
 `/xwarden reload` re-reads all three files and restarts the modules. **A reload can fail**: if a file

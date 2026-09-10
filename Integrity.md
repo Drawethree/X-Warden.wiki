@@ -19,14 +19,20 @@ modules:
       pickaxes: true
       custom-items: false
       custom-materials: []
-      #  - NETHER_STAR
-      #  - TRIPWIRE_HOOK
+      #  - ELYTRA
+      #  - NETHERITE_PICKAXE
+      #  - NETHERITE_CHESTPLATE
 ```
 
 Off by default because stamping every item on a server that never asked is not a decision a plugin
 should make for you. On a server **without** X-Prison this is the only mechanism available, so until
 you fill it in, duplicate detection has nothing to watch — and X-Warden says so in your console at
 startup rather than letting you assume otherwise.
+
+> **Only unstackable items can be fingerprinted.** An identity lives in the item's metadata, so a
+> stamped stack of 64 would hand both halves the same identity the moment somebody split it - a
+> duplicate nobody created, reported at 95% confidence. Anything that stacks is skipped, and named
+> in your console at startup so you know it was.
 
 > **Stamp first, then test.** Items are stamped as a sweep finds them. Duplicating an *unstamped* item
 > gives you two unstamped items, which then receive two *different* identities and correctly do not
@@ -38,7 +44,9 @@ Every `scan.interval-minutes` (default 15), and on demand with `/xwarden scan`. 
 online players' inventories, ender chests and cursors, plus every registered `ContainerSource`, a few
 players per tick so a full server is never a visible hitch.
 
-A finding names the item, then where each copy is:
+A duplicate is **one finding per person holding it**, not one per copy - five copies in one
+inventory is one thing for one player to answer for. A finding names the item, then where each copy
+is:
 
 ```
 ⛔ Steve | duplicate-item (near certain, 95% sure)

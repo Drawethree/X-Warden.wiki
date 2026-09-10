@@ -16,4 +16,6 @@ First release.
   values, so you are not running numbers guessed for somebody else's server.
 - Five staff menus, fifteen commands, six placeholders, three presets, a Discord webhook, and every
   line staff see configurable.
+- Duplicate detection covers only unstackable items, because an identity lives in the item's
+  metadata and splitting a stamped stack would report a duplicate nobody created.
 - No telemetry of any kind.

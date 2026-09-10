@@ -42,7 +42,8 @@ that are not along with the reason. It never runs a check on data it does not ha
 
 **¹** A prison pickaxe carries an identity of its own, which X-Warden reads. Nothing else does, so on
 any other server you must name the item classes worth protecting in `custom-materials` first — until
-you do, duplicate detection has nothing to watch, and X-Warden says so in your console.
+you do, duplicate detection has nothing to watch, and X-Warden says so in your console. Only
+**unstackable** items can be fingerprinted; see [Integrity](Integrity) for why.
 
 **²** Through Vault these are **coarse**. Vault publishes no events, so X-Warden polls balances and
 attributes the whole change since the last poll to mining if the player broke a block in that window,
