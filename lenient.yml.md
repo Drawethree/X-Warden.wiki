@@ -37,7 +37,7 @@ modules:
     checks:
       circulation-anomaly:
         min-samples: 50
-        vl-threshold: 5.0
+        vl-threshold: 2.0
   automation:
     score-threshold: 75
     sustained-windows: 5

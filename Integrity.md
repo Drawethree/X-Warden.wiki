@@ -4,6 +4,13 @@ Duplicated items, **proven rather than suspected**. The same item identity in tw
 no innocent explanation, which is why this is the one check in X-Warden allowed to act on its very
 first finding.
 
+## The checks, by their config id
+
+| Config id | What it is |
+|---|---|
+| `duplicate-item` | the same item identity in two places at once |
+| `circulation-anomaly` | more of an item class in circulation than the last sweep can account for |
+
 ## What carries an identity
 
 **Prison pickaxes already do.** X-Prison stamps `upc.uid` on every pickaxe, and X-Warden reads it. No

@@ -20,17 +20,17 @@ modules:
       income-per-block:
         sensitivity: 0.7
         min-samples: 250
-        vl-threshold: 2.5
+        vl-threshold: 1.5
       balance-velocity:
         sensitivity: 0.7
         min-samples: 15
-        vl-threshold: 2.5
+        vl-threshold: 1.5
       circular-payment:
         sensitivity: 0.8
-        vl-threshold: 2.0
+        vl-threshold: 0.9
       lifetime-spike:
         sensitivity: 0.8
-        vl-threshold: 1.0
+        vl-threshold: 0.9
   integrity:
     scan:
       interval-minutes: 5
@@ -40,7 +40,7 @@ modules:
     checks:
       circulation-anomaly:
         min-samples: 2
-        vl-threshold: 1.0
+        vl-threshold: 0.9
   automation:
     score-threshold: 50
     sustained-windows: 2

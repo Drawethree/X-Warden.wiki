@@ -3,6 +3,24 @@
 The module that only exists because X-Prison publishes a **cancellable event for every credit and
 debit before it is written**. With Vault you get a ledger and rollback; with X-Prison you get the rest.
 
+## The checks, by their config id
+
+What each section below is called in `warden.yml`, so a setting you are reading has a page you can
+find.
+
+| Config id | What it is | Needs |
+|---|---|---|
+| `invariant-guard` | NaN, infinity, negative credits and absurd magnitudes refused at the boundary | X-Prison |
+| `vanished-payout` | a payout that started positive and credited zero | X-Prison |
+| `multiplier-mismatch` | a single payout multiplied past `multiplier-ceiling` | X-Prison |
+| `income-per-block` | each block paying far more than the same block pays everyone else | Vault or X-Prison |
+| `balance-velocity` | earning more in the window than almost anyone else on the server | Vault or X-Prison |
+| `lifetime-spike` | earning more in one window than in their whole recorded history before it | Vault or X-Prison |
+| `circular-payment` | money going round a ring of accounts and back to where it started | X-Prison |
+
+The first two raise **bug notices**, not violations — see below — so they have one setting each,
+`enabled`, and it only decides whether you are told.
+
 ## The invariant guard
 
 Runs at the boundary, always on, and refuses what cannot be right:

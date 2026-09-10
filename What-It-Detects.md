@@ -59,20 +59,31 @@
 
 Six signals, each scored against what an ordinary player produces on the same measurement, then
 weighted into one number from 0 to 100. A seventh, break speed, is measured and shown alongside them
-but reports on its own rather than into the score.
+but reports on its own rather than into the score — and two of the six raise their own flag as well
+when they are extreme enough that no person produces them.
 
 Every one of them appears on every report. A signal with nothing to measure prints the reason in
 place of a reading rather than vanishing, because a missing row reads exactly like a clean one.
 
-| Signal | What it catches | Weight |
-|---|---|:--:|
-| Timing variation | the strongest single signal; macros collapse toward zero | 0.30 |
-| Timing spread | machine regularity that survives added jitter | 0.15 |
-| Repeating pattern | randomised-but-**looping** macros | 0.20 |
-| Camera movement | a clicker on a static screen: near-zero drift, or the same turn every time | 0.20 |
-| Unbroken session | uninterrupted mining with no chat, command, inventory or teleport | 0.10 |
-| Movement pattern | AFK defeats — jump loops, water buckets, micro-movement macros | 0.05 |
-| Break speed | swings per second above what the server can deliver — its own check, not part of the score | 0.00 |
+| Signal | What it catches | Weight | Flags alone |
+|---|---|:--:|:--:|
+| Timing variation | the strongest single signal; macros collapse toward zero | 0.30 | above 0.95 |
+| Timing spread | machine regularity that survives added jitter | 0.15 | |
+| Repeating pattern | randomised-but-**looping** macros | 0.20 | above 0.90 |
+| Camera movement | a clicker on a static screen: near-zero drift, or the same turn every time | 0.20 | |
+| Unbroken session | uninterrupted mining with no chat, command, inventory or teleport | 0.10 | |
+| Movement pattern | AFK defeats — jump loops, water buckets, micro-movement macros | 0.05 | |
+| Break speed | swings per second above what the server can deliver | 0.00 | always |
+
+An average has a blind spot: one signal at its maximum only carries its own weight, so the heaviest
+of them reaches 30 of 100 against a threshold of 60. A player who is perfectly machine-like on a
+single measure and ordinary on every other would never be reported at all. The three signals in the
+right-hand column therefore raise their own checks — `interval-variance`, `periodicity` and
+`break-speed` — regardless of what the average says. See
+[Automation](Automation#when-one-signal-is-enough).
+
+Camera movement, unbroken session and movement pattern are deliberately not among them: alone, each
+describes a 1x1 tunnel miner or a focused grinder as readily as a macro.
 
 For scale, against the reference sessions in the test suite: **an ordinary player scores 4**, a macro
 that adds random jitter inside a fixed loop scores **69**, and a flat autoclicker scores **100**. The

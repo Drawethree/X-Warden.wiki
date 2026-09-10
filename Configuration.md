@@ -49,6 +49,19 @@ having to understand its internals.
 A finding adds `confidence / 100` to the violation level, so `vl-threshold: 3.0` needs roughly three
 confident findings before the action fires. Until then the check only logs.
 
+> **`vl-decay` is per minute, and that is the trap.** A check can only report as often as the thing
+> that runs it — the peer economy checks every five minutes, an integrity sweep every fifteen, a
+> mining window every thirty seconds. If more decays away between two findings than one finding is
+> worth, the level has a ceiling; and if that ceiling sits below `vl-threshold`, the check detects
+> exactly what it was built for and then downgrades itself to a log line, for ever.
+>
+> Every shipped check is verified against this by a test that fails the build, on all three presets.
+> If you raise a `vl-threshold` or a `vl-decay` yourself, do the same arithmetic: **one finding is
+> worth at most 0.95, so `vl-decay × minutes-between-findings` must stay below that.**
+>
+> A `vl-decay: 0.0` check never forgets, which is what you want for anything that reports proof
+> rather than a trend.
+
 ## Thresholds worth knowing about
 
 Beyond the per-check settings, five numbers decide how the peer checks behave. All are commented in

@@ -399,30 +399,28 @@ modules:
       # boundary, before they reach a balance.
       #
       # This one is not about players at all. Anything it catches is a defect in
-      # the core or in an addon, and it is reported as a bug notice, never as a
-      # violation against whoever happened to be standing there. Leave it on.
+      # the core or in an addon, and it is reported as a BUG NOTICE under
+      # core/bug, never as a violation against whoever happened to be standing
+      # there. Leave it on.
+      #
+      # Because it raises no violation, it has no violation level and nothing to
+      # escalate - so it takes no action, sensitivity, threshold, decay or sound,
+      # and none are listed below. It has one switch, and that switch only
+      # decides whether you are told.
       invariant-guard:
+        # Switching this off silences the notice. It does NOT switch off the
+        # protection: the amount is still corrected before it reaches anybody's
+        # balance, and no key here changes that.
         enabled: true
-        sensitivity: 1.0
-        min-samples: 1
-        action: ALERT
-        vl-threshold: 1.0
-        vl-decay: 0.0
-        # Blank uses the shared alerts.sound.name.
-        sound: ""
 
       # A payout that starts positive and is credited as zero without being
       # cancelled. That is what a NaN looks like after the core has converted it
       # through a double. Also a bug notice, not an accusation.
       vanished-payout:
+        # This one only ever reported; there is nothing for it to correct, because
+        # by the time a payout has been lost through a double the original value
+        # is already gone. Switching it off means you are not told.
         enabled: true
-        sensitivity: 1.0
-        min-samples: 1
-        action: ALERT
-        vl-threshold: 1.0
-        vl-decay: 0.0
-        # Blank uses the shared alerts.sound.name.
-        sound: ""
 
       # A single payout multiplied further than multiplier-ceiling allows.
       #
@@ -449,8 +447,11 @@ modules:
         sensitivity: 1.0
         min-samples: 500
         action: ALERT
-        vl-threshold: 4.0
-        vl-decay: 0.4
+        # Reachable on purpose: a finding is worth at most 0.90 and decay is PER MINUTE,
+        # so the old pairing drained faster than repeat findings could fill it and this
+        # check could never reach its action. Alerts after three scans, about 15 minutes of earning far above your other players.
+        vl-threshold: 2.0
+        vl-decay: 0.05
         # Blank uses the shared alerts.sound.name.
         sound: ""
 
@@ -463,8 +464,11 @@ modules:
         sensitivity: 1.0
         min-samples: 25
         action: ALERT
-        vl-threshold: 4.0
-        vl-decay: 0.4
+        # Reachable on purpose: a finding is worth at most 0.90 and decay is PER MINUTE,
+        # so the old pairing drained faster than repeat findings could fill it and this
+        # check could never reach its action. Alerts after three scans, about 15 minutes.
+        vl-threshold: 2.0
+        vl-decay: 0.05
         # Blank uses the shared alerts.sound.name.
         sound: ""
 
@@ -478,8 +482,11 @@ modules:
         sensitivity: 1.0
         min-samples: 1
         action: ALERT
-        vl-threshold: 3.0
-        vl-decay: 0.3
+        # Reachable on purpose: a finding is worth at most 0.90 and decay is PER MINUTE,
+        # so the old pairing drained faster than repeat findings could fill it and this
+        # check could never reach its action. Alerts after two scans, about 10 minutes - a ring is stronger evidence than a peer comparison.
+        vl-threshold: 1.5
+        vl-decay: 0.05
         # Blank uses the shared alerts.sound.name.
         sound: ""
 
@@ -493,8 +500,11 @@ modules:
         sensitivity: 1.0
         min-samples: 1
         action: ALERT
-        vl-threshold: 2.0
-        vl-decay: 0.2
+        # Reachable on purpose: a finding is worth at most 0.90 and decay is PER MINUTE,
+        # so the old pairing drained faster than repeat findings could fill it and this
+        # check could never reach its action. Alerts after two scans, about 10 minutes.
+        vl-threshold: 1.5
+        vl-decay: 0.05
         # Blank uses the shared alerts.sound.name.
         sound: ""
 
@@ -613,8 +623,11 @@ modules:
         sensitivity: 1.0
         min-samples: 5
         action: LOG
-        vl-threshold: 2.0
-        vl-decay: 0.1
+        # Reachable on purpose: a finding is worth at most 0.90 and decay is PER MINUTE,
+        # so the old pairing drained faster than repeat findings could fill it and this
+        # check could never reach its action. Alerts after two sweeps, about 30 minutes at the shipped scan interval.
+        vl-threshold: 1.5
+        vl-decay: 0.02
         # Blank uses the shared alerts.sound.name.
         sound: ""
 
