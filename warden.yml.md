@@ -1343,7 +1343,14 @@ modules:
     # signals still work, just less well.
     store-address-hash: true
     retention-days: 30
+    # The full correlation pass runs on this timer. On top of it, a join runs one
+    # pass a few seconds later (analyse-on-join below), so a link involving
+    # somebody who just connected shows up straight away instead of at the next
+    # interval.
     analysis-interval-minutes: 30
+    # Run a pass shortly after each join. Coalesced, so a wave of joins is one
+    # pass, not one each. Turn it off to rely on the timer alone.
+    analyse-on-join: true
 
     # Pairs below this confidence are not stored or shown.
     min-confidence: 60
