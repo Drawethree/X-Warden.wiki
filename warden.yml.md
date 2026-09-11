@@ -13,7 +13,11 @@
 #    enabled       whether the check runs at all
 #    sensitivity   1.0 is the preset default. BELOW 1.0 is stricter (it flags
 #                  sooner), ABOVE 1.0 is more forgiving. Change this before you
-#                  change anything else.
+#                  change anything else. It scales the line a reading has to
+#                  cross - the score, the ceiling, the multiple of the median -
+#                  and where a check has no line to move (a payment ring, a
+#                  break rate the server cannot produce, item growth) it
+#                  scales the confidence of the finding instead.
 #    min-samples   how much data the check needs before it is allowed to have an
 #                  opinion. A check below its minimum is silent, not lenient.
 #    action        LOG, ALERT, COMMAND, FREEZE, KICK or BAN. See "actions"
@@ -37,14 +41,24 @@
 
 enabled: true
 
-# Which bundled preset the thresholds start from: lenient, balanced or strict.
-# Anything you set in this file overrides the preset. Switch with /xwarden preset.
+# Which bundled preset the thresholds start from. Anything you set in this
+# file overrides the preset. Switch with /xwarden preset.
 #
-#   lenient   flags only what is impossible to argue with. Small servers, or a
-#             server whose owner would rather miss a cheater than annoy a player.
-#   balanced  the default. Conservative, and never punishes on its own.
-#   strict    tighter thresholds and shorter patience. Only worth running once
-#             you have watched balanced on your own server and found it quiet.
+#   balanced        the default. Conservative, and never punishes on its own.
+#   op-prison       big numbers, maxed pickaxes breaking a block every tick, a
+#                   full server. Tuned so a prestige jump, a gang pooling money
+#                   and a two-hour silent grind are not what gets reported.
+#   casual-prison   human-speed mining, multipliers in the tens, twenty people
+#                   online is a good night. The peer checks work with a smaller
+#                   crowd and the timing signals have real data to read.
+#   lenient         flags only what is impossible to argue with. For an owner
+#                   who would rather miss a cheater than annoy a player.
+#   strict          tighter thresholds and shorter patience. Only worth running
+#                   once you have watched another preset on your own server and
+#                   found it quiet.
+#
+# None of them punishes: raising a check's action is always an edit you make
+# here, never something a preset does for you.
 preset: balanced
 
 command:

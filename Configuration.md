@@ -17,16 +17,37 @@ positive on that check looks like**. That note is the part owners actually need.
 ## Presets
 
 ```
-/xwarden preset lenient | balanced | strict
+/xwarden preset balanced | op-prison | casual-prison | lenient | strict
 ```
 
-`balanced` is the default and is genuinely conservative. A preset supplies a value **only where you
-have not changed that key yourself** — set something by hand and it stays yours, through every preset
-switch and every update.
+| Preset | For |
+|---|---|
+| `balanced` | the default. Conservative, and never punishes on its own |
+| `op-prison` | big numbers, maxed pickaxes breaking a block every tick, a full server. Tuned so a prestige jump, a gang pooling money and a two-hour silent grind are not what gets reported: the multiplier ceiling sits at a hundred million, income-per-block tolerates three times the median, a lifetime spike has to be five times everything earned before, the peer checks want thirty people measured, and the composite asks for 70 held over four windows |
+| `casual-prison` | human-speed mining, multipliers in the tens, twenty people online is a good night. The peer checks work with twelve people measured, the anomaly window is twenty minutes to match slower mines, income-per-block tolerates 60% over the median, and a rank-up that doubles income is not a spike |
+| `lenient` | flags only what is impossible to argue with. For an owner who would rather miss a cheater than annoy a player |
+| `strict` | tighter thresholds and shorter patience. Only worth running once another preset has been quiet on your own server |
+
+A preset supplies a value **only where you have not changed that key yourself** — set something by
+hand and it stays yours, through every preset switch and every update. **No preset punishes**: none
+of them sets an `action`, switches a check off, or names a key `warden.yml` does not have, and a
+test fails the build if one does. Raising a check's action is always an edit you make in
+`warden.yml`.
 
 The presets live inside the jar and are not editable, but you can read them here:
-[lenient](lenient.yml) · [balanced](balanced.yml) · [strict](strict.yml). Copy the values you want
-into `warden.yml` instead, where they will then outrank any preset.
+[balanced](balanced.yml) · [op-prison](op-prison.yml) · [casual-prison](casual-prison.yml) ·
+[lenient](lenient.yml) · [strict](strict.yml). The customer download carries the same files in a
+`presets/` folder for reading. Copy the values you want into `warden.yml` instead, where they will
+then outrank any preset.
+
+### What `sensitivity` does
+
+`1.0` is the preset's own value. **Above 1.0 is more forgiving, below is stricter.** It scales the
+line a reading has to cross — the composite score threshold, the multiplier ceiling, the multiple of
+the median, the multiple of everything earned before — and where a check has no line to move (a
+payment ring, a break rate the server cannot produce, item growth between sweeps) it scales the
+confidence of the finding instead. Every check obeys the same direction; the automation checks used
+to divide by it, which made `lenient` flag the composite sooner than `balanced`.
 
 ## How X-Warden writes to your file
 
@@ -74,7 +95,7 @@ confident findings before the action fires. Until then the check only logs.
 > worth, the level has a ceiling; and if that ceiling sits below `vl-threshold`, the check detects
 > exactly what it was built for and then downgrades itself to a log line, for ever.
 >
-> Every shipped check is verified against this by a test that fails the build, on all three presets.
+> Every shipped check is verified against this by a test that fails the build, on every preset.
 > If you raise a `vl-threshold` or a `vl-decay` yourself, do the same arithmetic: **one finding is
 > worth at most 0.95, so `vl-decay × minutes-between-findings` must stay below that.**
 >

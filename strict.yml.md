@@ -50,8 +50,9 @@ modules:
       interval-variance: 0.90
       periodicity: 0.85
     checks:
+      # score-threshold above carries the strictness; a sensitivity under 1.0 on
+      # top of it would flag a person concentrating.
       composite-score:
-        sensitivity: 0.75
         min-samples: 40
         vl-threshold: 1.2
       # 0.85 a time, so anything above that is never reached.

@@ -46,8 +46,9 @@ modules:
       interval-variance: 0.98
       periodicity: 0.95
     checks:
+      # score-threshold above carries the leniency; a sensitivity on top would
+      # push the line past 100 and the check would never fire.
       composite-score:
-        sensitivity: 1.6
         min-samples: 150
         vl-threshold: 4.0
       # Three ignored prompts rather than one. Worth 0.85 each and they do not
