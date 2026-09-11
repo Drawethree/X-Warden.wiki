@@ -2,6 +2,37 @@
 
 ## Unreleased
 
+- **Presets are files now, and yours to edit.** `balanced`, `lenient` and `strict` are written to
+  `plugins/X-Warden/presets/` on the first start, and any `.yml` in that folder is a preset from the
+  next reload — edit one, copy one under a new name, or drop in one you bought. Deleting one of the
+  three restores it on the next start. A preset still only moves thresholds: never an action, never
+  a check switched off, never a punishment on its own. See [Configuration](Configuration#presets).
+- **Two presets for the two kinds of prison server, sold separately.** *OP Prison* is tuned for big
+  numbers, maxed pickaxes breaking a block every tick and a full server, so a prestige jump, a gang
+  pooling money and a two-hour silent grind are not what gets reported. *Casual Prison* is tuned for
+  human-speed mining, multipliers in the tens and a smaller crowd, so the peer checks work with
+  twelve people measured and the timing signals have real data to read. Each is one file: drop it
+  into `presets/` and run `/xwarden preset op-prison` or `casual-prison`.
+- **`sensitivity` now means what the config says, on every check.** Above `1.0` is more forgiving,
+  below is stricter. The automation checks divided by it instead of multiplying, so `lenient`'s
+  `1.6` on the composite score turned a threshold of 75 into 47 and lenient flagged sooner than
+  balanced; the payment-ring and circulation checks scaled their confidence the wrong way; and on
+  `multiplier-mismatch` and `lifetime-spike` the key did nothing at all. Every check now moves in
+  the same direction, `lenient` and `strict` were retuned for it, and the build guard that proves
+  each check can reach its action accounts for a sensitivity that lowers what a finding is worth.
+- **The Discord embed is yours to lay out, and it shows the player's head.** Every part of the post
+  is in `warden.yml`: the name and picture it appears under, the title's link, an author line, a
+  footer, a thumbnail and a large image, the timestamp, and the wording of each reading. The
+  thumbnail and the author icon default to the player's head from their UUID — Discord fetches the
+  picture, so it costs your server nothing. Anything left `""` is left out rather than sent blank.
+  The digest's body is a template too, and `/xwarden webhook <player>` posts a sample finding past
+  the filters and the throttle so the layout can be checked without waiting for a real one. See
+  [Configuration](Configuration#webhook).
+- **Two accounts from one address are now listed.** The shared-connection signal weighs `0.60` of
+  the linked-accounts confidence, up from `0.45`, so one address on its own reaches the `60` floor
+  and a person's Java and Bedrock accounts show up in `/xwarden links` without also needing to pay
+  each other or log in together. Nothing about this module acts on anybody. See
+  [Linked Accounts](Linked-Accounts).
 - **A web dashboard.** A browser panel, shipped as an [addon](Addons) — drop the jar into
   `plugins/X-Warden/addons/` and open port 8095. Findings with their evidence, player reports, the
   ledger, duplicate items, linked accounts and mining scores, plus a live feed and a settings editor.
