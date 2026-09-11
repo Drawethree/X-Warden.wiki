@@ -17,16 +17,21 @@ positive on that check looks like**. That note is the part owners actually need.
 ## Presets
 
 ```
-/xwarden preset balanced | op-prison | casual-prison | lenient | strict
+/xwarden preset balanced | lenient | strict
 ```
+
+A preset is a file in `plugins/X-Warden/presets/`. The three below are written there on the first
+start; any `.yml` you put in that folder is a preset from the next reload — edit one, copy one under
+a new name to keep your own, or drop in one you bought. Delete one of the three and it is restored
+on the next start.
 
 | Preset | For |
 |---|---|
 | `balanced` | the default. Conservative, and never punishes on its own |
-| `op-prison` | big numbers, maxed pickaxes breaking a block every tick, a full server. Tuned so a prestige jump, a gang pooling money and a two-hour silent grind are not what gets reported: the multiplier ceiling sits at a hundred million, income-per-block tolerates three times the median, a lifetime spike has to be five times everything earned before, the peer checks want thirty people measured, and the composite asks for 70 held over four windows |
-| `casual-prison` | human-speed mining, multipliers in the tens, twenty people online is a good night. The peer checks work with twelve people measured, the anomaly window is twenty minutes to match slower mines, income-per-block tolerates 60% over the median, and a rank-up that doubles income is not a spike |
 | `lenient` | flags only what is impossible to argue with. For an owner who would rather miss a cheater than annoy a player |
 | `strict` | tighter thresholds and shorter patience. Only worth running once another preset has been quiet on your own server |
+
+You can read them here too: [balanced](balanced.yml) · [lenient](lenient.yml) · [strict](strict.yml).
 
 A preset supplies a value **only where you have not changed that key yourself** — set something by
 hand and it stays yours, through every preset switch and every update. **No preset punishes**: none
@@ -34,11 +39,18 @@ of them sets an `action`, switches a check off, or names a key `warden.yml` does
 test fails the build if one does. Raising a check's action is always an edit you make in
 `warden.yml`.
 
-The presets live inside the jar and are not editable, but you can read them here:
-[balanced](balanced.yml) · [op-prison](op-prison.yml) · [casual-prison](casual-prison.yml) ·
-[lenient](lenient.yml) · [strict](strict.yml). The customer download carries the same files in a
-`presets/` folder for reading. Copy the values you want into `warden.yml` instead, where they will
-then outrank any preset.
+### Preset packs
+
+Two more presets, tuned for the two kinds of prison server, are sold separately. Each is one file:
+drop it into `presets/` and run `/xwarden preset <name>`.
+
+| Pack | For |
+|---|---|
+| **OP Prison** (`op-prison`) | big numbers, maxed pickaxes breaking a block every tick, a full server. Tuned so a prestige jump, a gang pooling money and a two-hour silent grind are not what gets reported: the multiplier ceiling sits at a hundred million, income-per-block tolerates three times the median, a lifetime spike has to be five times everything earned before, the peer checks want thirty people measured, and the composite asks for 70 held over four windows |
+| **Casual Prison** (`casual-prison`) | human-speed mining, multipliers in the tens, twenty people online is a good night. The peer checks work with twelve people measured, the anomaly window is twenty minutes to match slower mines, income-per-block tolerates 60% over the median, and a rank-up that doubles income is not a spike |
+
+Both are held to the same rules as the free ones — thresholds only, never an action — and the same
+build guard proves every check in them can reach its alert.
 
 ### What `sensitivity` does
 

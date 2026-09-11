@@ -41,24 +41,30 @@
 
 enabled: true
 
-# Which bundled preset the thresholds start from. Anything you set in this
-# file overrides the preset. Switch with /xwarden preset.
+# Which preset the thresholds start from. A preset is a file in
+# plugins/X-Warden/presets/ - edit one, copy one under a new name, or drop in
+# one you bought - and it is listed by /xwarden preset from the next reload.
+# Anything you set in this file overrides the preset.
 #
 #   balanced        the default. Conservative, and never punishes on its own.
-#   op-prison       big numbers, maxed pickaxes breaking a block every tick, a
-#                   full server. Tuned so a prestige jump, a gang pooling money
-#                   and a two-hour silent grind are not what gets reported.
-#   casual-prison   human-speed mining, multipliers in the tens, twenty people
-#                   online is a good night. The peer checks work with a smaller
-#                   crowd and the timing signals have real data to read.
 #   lenient         flags only what is impossible to argue with. For an owner
 #                   who would rather miss a cheater than annoy a player.
 #   strict          tighter thresholds and shorter patience. Only worth running
 #                   once you have watched another preset on your own server and
 #                   found it quiet.
 #
-# None of them punishes: raising a check's action is always an edit you make
-# here, never something a preset does for you.
+# Two more are sold separately and install the same way:
+#
+#   op-prison       big numbers, maxed pickaxes breaking a block every tick, a
+#                   full server. Tuned so a prestige jump, a gang pooling money
+#                   and a two-hour silent grind are not what gets reported.
+#   casual-prison   human-speed mining, multipliers in the tens, twenty people
+#                   online is a good night. The peer checks work with a smaller
+#                   crowd and the timing signals have real data to read.
+#
+# No preset punishes: raising a check's action is always an edit you make
+# here, never something a preset does for you. Deleting one of the three
+# bundled files restores it on the next start.
 preset: balanced
 
 command:

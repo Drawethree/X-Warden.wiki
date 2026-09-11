@@ -21,8 +21,6 @@
 
 ### Presets
 * [_balanced.yml_](balanced.yml)
-* [_op-prison.yml_](op-prison.yml)
-* [_casual-prison.yml_](casual-prison.yml)
 * [_lenient.yml_](lenient.yml)
 * [_strict.yml_](strict.yml)
 
