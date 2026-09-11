@@ -53,7 +53,7 @@ enabled: true
 #                   once you have watched another preset on your own server and
 #                   found it quiet.
 #
-# Two more are sold separately and install the same way:
+# Three more are sold separately and install the same way:
 #
 #   op-prison       big numbers, maxed pickaxes breaking a block every tick, a
 #                   full server. Tuned so a prestige jump, a gang pooling money
@@ -61,6 +61,10 @@ enabled: true
 #   casual-prison   human-speed mining, multipliers in the tens, twenty people
 #                   online is a good night. The peer checks work with a smaller
 #                   crowd and the timing signals have real data to read.
+#   economy-server  survival, skyblock, factions, towns - money and no prison.
+#                   Income comes from a shop, not a pickaxe, so a big sale and a
+#                   strip miner in a 1x1 tunnel are not what gets reported, and
+#                   the items worth duplicating on a survival server are named.
 #
 # No preset punishes: raising a check's action is always an edit you make
 # here, never something a preset does for you. Deleting one of the three

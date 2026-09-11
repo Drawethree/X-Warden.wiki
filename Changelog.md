@@ -7,12 +7,15 @@
   next reload — edit one, copy one under a new name, or drop in one you bought. Deleting one of the
   three restores it on the next start. A preset still only moves thresholds: never an action, never
   a check switched off, never a punishment on its own. See [Configuration](Configuration#presets).
-- **Two presets for the two kinds of prison server, sold separately.** *OP Prison* is tuned for big
+- **Three presets, sold separately.** *OP Prison* is tuned for big
   numbers, maxed pickaxes breaking a block every tick and a full server, so a prestige jump, a gang
   pooling money and a two-hour silent grind are not what gets reported. *Casual Prison* is tuned for
   human-speed mining, multipliers in the tens and a smaller crowd, so the peer checks work with
-  twelve people measured and the timing signals have real data to read. Each is one file: drop it
-  into `presets/` and run `/xwarden preset op-prison` or `casual-prison`.
+  twelve people measured and the timing signals have real data to read. *Economy Server* is for survival,
+  skyblock, factions and towns — money and no prison, on X-Warden alone or beside Vault — where
+  income comes from a shop rather than a pickaxe, so a big sale, a hoard cashed in and a strip miner
+  in a 1x1 tunnel are not what gets reported, and the items worth duplicating on a survival server
+  are named. Each is one file: drop it into `presets/` and run `/xwarden preset <name>`.
 - **`sensitivity` now means what the config says, on every check.** Above `1.0` is more forgiving,
   below is stricter. The automation checks divided by it instead of multiplying, so `lenient`'s
   `1.6` on the composite score turned a threshold of 75 into 47 and lenient flagged sooner than

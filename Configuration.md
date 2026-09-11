@@ -41,13 +41,14 @@ test fails the build if one does. Raising a check's action is always an edit you
 
 ### Preset packs
 
-Two more presets, tuned for the two kinds of prison server, are sold separately. Each is one file:
-drop it into `presets/` and run `/xwarden preset <name>`.
+Three more presets are sold separately. Each is one file: drop it into `presets/` and run
+`/xwarden preset <name>`.
 
 | Pack | For |
 |---|---|
 | **OP Prison** (`op-prison`) | big numbers, maxed pickaxes breaking a block every tick, a full server. Tuned so a prestige jump, a gang pooling money and a two-hour silent grind are not what gets reported: the multiplier ceiling sits at a hundred million, income-per-block tolerates three times the median, a lifetime spike has to be five times everything earned before, the peer checks want thirty people measured, and the composite asks for 70 held over four windows |
 | **Casual Prison** (`casual-prison`) | human-speed mining, multipliers in the tens, twenty people online is a good night. The peer checks work with twelve people measured, the anomaly window is twenty minutes to match slower mines, income-per-block tolerates 60% over the median, and a rank-up that doubles income is not a spike |
+| **Economy Server** (`economy-server`) | survival, skyblock, factions, towns — money and no prison, on X-Warden alone or beside Vault. Income comes from a shop, a job or a farm rather than a pickaxe, so income-per-block tolerates five times the median, a lifetime spike has to be three times everything earned before (a hoard cashed in is honest), the anomaly window is thirty minutes because money moves in lumps, and the peer checks work with ten people measured. The 1x1 strip-mining tunnel is the ordinary case, so the camera carries less of the mining score and timing more. It also names the items worth duplicating on a survival server — elytra, tridents, maces, totems, netherite gear — so duplicate detection has something to watch without a prison pickaxe |
 
 Both are held to the same rules as the free ones — thresholds only, never an action — and the same
 build guard proves every check in them can reach its alert.
