@@ -251,6 +251,23 @@ webhook:
     # What %busiest% becomes - %check% %count% - or nothing when nothing was found.
     busiest: "**Busiest check:** %check% (%count%)"
     colour: 15158332
+  # One embed per punishment staff apply (or a check applies through a preset).
+  # %player% %uuid% %punishment% %type% %duration% %reason% %staff% %preset%
+  # %step% %id% %finding%. The thumbnail is the same player head as below.
+  punishments:
+    enabled: true
+    title: "Punishment: %punishment%"
+    description: "**Player:** %player%\n**By:** %staff%\n**Reason:** %reason%\n**Preset:** %preset% (step %step%)"
+    # Decimal. 10181046 is purple.
+    colour: 10181046
+  # One embed per installed plugin whose version is listed in vulnerabilities.yml,
+  # once per start. %plugin% %version% %title% %severity% %fixed% %source%
+  vulnerabilities:
+    enabled: true
+    title: "Vulnerable plugin: %plugin% %version%"
+    description: "**%title%**\nSeverity: %severity%\nFixed in: %fixed%\n%source%"
+    # Decimal. 15105570 is orange.
+    colour: 15105570
   # One embed per finding. Every text here takes:
   # %player% %uuid% %module% %check% %scope% %confidence% %vl% %action%
   # %severity% %id% %time% %summary%
@@ -597,7 +614,23 @@ modules:
         sound: ""
 
   # ---------------------------------------------------------------------------
-  #  INTEGRITY - item identity, duplicate detection, circulation
+  #  INTEGRITY - item identity, duplicate detection, quarantine, circulation
+  # ---------------------------------------------------------------------------
+  #  HOW A DUPE IS PROVEN
+  #
+  #  Every item that cannot stack gets an identity the first time Warden sees it
+  #  in a real container - a player's inventory, an ender chest, a chest in the
+  #  world, a hopper, a shulker box's contents. Menus, shop screens and crafting
+  #  grids are never touched. From then on every move that item makes is
+  #  written down, and the same identity turning up in two places at once is a
+  #  duplicate: not a guess, the thing itself. The copy that was not there first
+  #  is taken into quarantine, where staff can hand it back.
+  #
+  #  Stackable items cannot carry an identity (splitting a stack would hand
+  #  both halves the same one), so for them Warden watches for what a dupe
+  #  leaves behind instead: a stack larger than the game allows, a run of relogs
+  #  with a container open, operator-only items in ordinary hands, and a pile of
+  #  wealth out of all proportion to the time spent earning it.
   # ---------------------------------------------------------------------------
   integrity:
     enabled: true
@@ -606,13 +639,24 @@ modules:
       # Prison pickaxes already carry an identity of their own, so Warden reads
       # it rather than adding a second one.
       pickaxes: true
-      # Stamp other items with an identity of Warden's own, so duplicates of them
-      # can be proven the same way. Items are stamped as they are found during a
-      # sweep, so an item nobody has touched since you enabled this stays
-      # unstamped until the next sweep sees it.
+      # Give every item that cannot stack an identity of Warden's own the first
+      # time it is seen. This is what makes a duplicated elytra, sword, key or
+      # custom item provable, not only a prison pickaxe.
       #
-      # Off by default, because stamping everything costs memory and scan time for
-      # items nobody duplicates. Name only what is worth money on your server.
+      # FALSE POSITIVE, and the one thing to know: a kit, shop entry or crate
+      # reward that was saved from an item that already carried an identity
+      # hands every buyer the same one. Warden notices when one identity turns
+      # up in several different players' hands, reports it as a template rather
+      # than a dupe, takes nothing, and names the fix: hold the item, run
+      # /xwarden unstamp, and save the template again.
+      all-unstackable: true
+      # Materials never to stamp, whatever the setting above says. Items that
+      # some other plugin rewrites on every use belong here.
+      ignore-materials: []
+      #  - WRITTEN_BOOK
+      #  - FILLED_MAP
+      #  - PLAYER_HEAD
+      # With all-unstackable off, only the materials listed below are stamped.
       custom-items: false
       # Which materials to stamp when custom-items is on.
       #
@@ -626,9 +670,105 @@ modules:
       #  - NETHERITE_SWORD
       #  - NETHERITE_CHESTPLATE
 
+    # The live index: where every identity was last seen, kept in memory and
+    # updated as items move. This is what finds a duplicate the moment it
+    # appears rather than at the next sweep.
+    live:
+      enabled: true
+      # How many identities the index remembers. About 230 bytes each; 250,000
+      # is the busiest server anybody has run this on with room to spare. When
+      # it is full the oldest entries are dropped and the console says so once
+      # an hour.
+      max-entries: 250000
+      # How many inventories are read per tick after items have moved. Reading
+      # is cheap; this only caps a burst.
+      max-inventories-per-tick: 64
+      # How many shulker boxes or bundles are opened per inventory read. A box
+      # is 27 stacks to look at.
+      max-nested-per-inventory: 36
+
+    # What happens to the copy of a duplicated item that should not exist.
+    quarantine:
+      # Take it out of play and keep it. Staff hand it back with
+      # /xwarden quarantine restore <id>, or from the player's report. Nothing is
+      # ever deleted: the item is stored in full and also written to Warden's log.
+      enabled: true
+      # One identity seen in this many different players' hands is a template
+      # (see all-unstackable above), not a dupe. Nothing is taken from anybody.
+      template-holders: 3
+      # Restored items are kept in the record this long. Items nobody has
+      # restored are kept for ever.
+      retention-days: 90
+
+    # The relog dupe: leave with a container open at the moment its contents are
+    # being saved, come back holding what the container still holds. Warden
+    # closes the container as the player leaves so its plugin saves it first,
+    # and counts how often somebody leaves that way.
+    relog-guard:
+      close-on-quit: true
+      window-seconds: 60
+      # Leaving this many times inside the window, each time with a container
+      # open, is reported under container-relog below.
+      max-relogs: 3
+
+    overstack:
+      # Materials a plugin of yours deliberately hands out in stacks larger than
+      # the game allows, so the overstacked-item check leaves them alone.
+      ignore-materials: []
+
+    # Items the server only ever hands to operators. Seen in ordinary hands they
+    # are reported and, if quarantine below is on, taken. Creative mode is
+    # exempt. Spawners and bedrock are deliberately absent - many servers sell them.
+    contraband:
+      materials:
+        - COMMAND_BLOCK
+        - CHAIN_COMMAND_BLOCK
+        - REPEATING_COMMAND_BLOCK
+        - COMMAND_BLOCK_MINECART
+        - STRUCTURE_BLOCK
+        - STRUCTURE_VOID
+        - JIGSAW
+        - BARRIER
+        - LIGHT
+        - DEBUG_STICK
+        - KNOWLEDGE_BOOK
+      quarantine: true
+
+    # The carry review: what a player carries, valued, per hour they have been
+    # online, against everybody else online. A statistical look at the piles a
+    # dupe leaves behind when the items themselves cannot be traced. It reports;
+    # it never takes anything.
+    carry-review:
+      # Value items by this server's own sell prices when X-Prison is present.
+      # They are what the players actually chase.
+      use-sell-prices: true
+      # Two or more shulker boxes with exactly the same contents are listed on a
+      # finding and raise its confidence. Builders keep identical boxes of
+      # blocks; boxes of diamond blocks are a different matter, which is why the
+      # value weighs in and the count alone never reports.
+      identical-shulker-min: 2
+      # What one of each is worth when there is no sell price for it. Anything
+      # not listed is worth nothing to the review. Tune this to your server.
+      values:
+        DIAMOND: 1
+        DIAMOND_BLOCK: 9
+        EMERALD: 1
+        EMERALD_BLOCK: 9
+        NETHERITE_INGOT: 8
+        NETHERITE_BLOCK: 72
+        ANCIENT_DEBRIS: 2
+        NETHER_STAR: 40
+        ELYTRA: 50
+        BEACON: 60
+        TOTEM_OF_UNDYING: 10
+        ENCHANTED_GOLDEN_APPLE: 20
+        SHULKER_SHELL: 5
+
     scan:
-      # Whether Warden sweeps on its own. Off means duplicates are only found
-      # when somebody runs /xwarden scan, which nobody remembers to do at 3am.
+      # Whether Warden sweeps on its own. The sweep is the backstop to the live
+      # index, and the only way registered containers (vaults, backpacks) and
+      # the carry review are checked. Off means those only run on /xwarden scan,
+      # which nobody remembers to do at 3am.
       automatic: true
       # What staff are told after a scheduled sweep.
       #
@@ -719,6 +859,76 @@ modules:
         # Reachable on purpose: a finding is worth at most 0.90 and decay is PER MINUTE,
         # so the old pairing drained faster than repeat findings could fill it and this
         # check could never reach its action. Alerts after two sweeps, about 30 minutes at the shipped scan interval.
+        vl-threshold: 1.5
+        vl-decay: 0.02
+        # Blank uses the shared alerts.sound.name.
+        sound: ""
+
+      # A stack holding more of an item than one stack can carry. The game never
+      # makes one; a dupe, a creative-mode trick or a plugin does.
+      #
+      # FALSE POSITIVE: a plugin that deliberately hands out oversized stacks -
+      # some sell wands and voucher systems do. Name the material under
+      # overstack.ignore-materials above rather than switching this off.
+      # Nothing is taken; the stack is only reported.
+      overstacked-item:
+        enabled: true
+        sensitivity: 1.0
+        min-samples: 1
+        action: ALERT
+        vl-threshold: 0.9
+        vl-decay: 0.0
+        # Blank uses the shared alerts.sound.name.
+        sound: ""
+        commands: []
+
+      # One of the operator-only items listed under contraband above, in the
+      # hands of somebody who is not in creative mode.
+      #
+      # FALSE POSITIVE: a staff account in survival mode carrying a barrier
+      # block to a build. Give staff xwarden.bypass.integrity, or take the
+      # material off the list.
+      contraband-item:
+        enabled: true
+        sensitivity: 1.0
+        min-samples: 1
+        action: ALERT
+        vl-threshold: 0.9
+        vl-decay: 0.0
+        # Blank uses the shared alerts.sound.name.
+        sound: ""
+        commands: []
+
+      # Leaving the server relog-guard.max-relogs times inside the window, each
+      # time with a container open.
+      #
+      # FALSE POSITIVE: a connection that keeps dropping while somebody sorts a
+      # chest. Read the timestamps in the finding: three quits ten seconds apart
+      # is a macro, three quits a minute apart with a long session between is
+      # a bad wifi.
+      container-relog:
+        enabled: true
+        sensitivity: 1.0
+        min-samples: 1
+        action: ALERT
+        vl-threshold: 0.8
+        vl-decay: 0.0
+        # Blank uses the shared alerts.sound.name.
+        sound: ""
+        commands: []
+
+      # Carrying far more value for the hours spent online than anybody else on.
+      # Measured against the players online right now, never against a fixed
+      # number, and dormant below min-samples players online.
+      #
+      # FALSE POSITIVE: a veteran who keeps their wealth on them, a new player
+      # somebody handed a full shulker, or a value table that does not fit this
+      # server. LOG is the right setting until you have read what it finds.
+      carry-review:
+        enabled: true
+        sensitivity: 1.0
+        min-samples: 10
+        action: LOG
         vl-threshold: 1.5
         vl-decay: 0.02
         # Blank uses the shared alerts.sound.name.
@@ -1026,6 +1236,95 @@ modules:
         vl-threshold: 0.9
         vl-decay: 0.0
         commands: []
+        sound: ""
+
+  # ---------------------------------------------------------------------------
+  #  CLIENT - what did they join with?
+  # ---------------------------------------------------------------------------
+  #  Three things are read as a player joins, each weaker than the next:
+  #
+  #    the brand      what the client calls itself. Spoofable either way.
+  #    the channels   the plugin channels it registers. Launchers and mods that
+  #                   talk to the server announce themselves here. Spoofable.
+  #    the probe      Warden briefly shows the joining player a sign whose lines
+  #                   are a keybind or a translation key that only one cheat mod
+  #                   defines. A client with that mod resolves it; every other
+  #                   client echoes the raw id back. That is the client's own
+  #                   answer, and it is what the KICK below rests on.
+  #
+  #  Which ids and patterns mean what is in client-signatures.yml, and every
+  #  entry there says where it was verified. Bedrock players through Geyser are
+  #  never probed. The probe puts a real sign under the player's feet for up
+  #  to five seconds and puts the block back; the player sees the sign screen
+  #  for about one frame.
+  # ---------------------------------------------------------------------------
+  client:
+    enabled: true
+    # Ticks after joining before the brand and channels are read. The brand
+    # arrives a moment after the join itself.
+    brand-read-delay-ticks: 40
+    # Never probe or report a Bedrock player. Geyser cannot resolve a keybind on
+    # a sign, so a probe would only ever be inconclusive, and it would show them
+    # a form.
+    exempt-bedrock: true
+    probe:
+      enabled: true
+      delay-ticks: 60
+      # How long to wait for the client's answer before the sign is put back and
+      # the round counts as inconclusive.
+      timeout-ticks: 100
+      # Three signature ids per round. Two rounds cover six signatures.
+      max-rounds: 2
+      # An inconclusive round (the control line came back unchanged - the
+      # client never resolved anything) is tried again this many times.
+      retries: 1
+      retry-delay-ticks: 200
+      # Close the sign screen the instant it opens, so the player sees at most
+      # one frame of it. Off leaves it until they press Done or Escape.
+      force-close: true
+      # below   a solid block 3-6 blocks under the player (out of sight)
+      # both    and, failing that, the air 4-7 blocks above (briefly visible)
+      placement: below
+      # A player concluded once is not probed again on a relog inside this window.
+      cooldown-minutes: 10
+
+    checks:
+      # A client that matched a cheat signature.
+      #
+      # NOT A FALSE POSITIVE, but worth knowing: this ships KICK, the only check
+      # besides duplicate-item allowed to act on its own, because a probe hit is
+      # the client itself resolving a key that only a cheat mod registers - a
+      # statement, not a measurement. A brand or channel match is weaker (90 and
+      # 95 confidence against the probe's 100) and can be wrong if a pattern in
+      # client-signatures.yml matches a harmless mod: that is the only way this
+      # check is ever wrong, and the fix is the pattern. To auto-ban instead,
+      # set action: PUNISH and name a preset from warden-punishments.yml.
+      cheat-client:
+        enabled: true
+        sensitivity: 1.0
+        min-samples: 1
+        action: KICK
+        # preset: cheat-client
+        vl-threshold: 0.9
+        vl-decay: 0.0
+        # Blank uses the shared alerts.sound.name.
+        sound: ""
+        commands: []
+
+      # A modded client that announced nothing cheat-specific: Fabric, Forge, a
+      # mod that registered its channels. Recorded so a staff member reading a
+      # report knows, and nothing more.
+      #
+      # FALSE POSITIVE: none worth the name - it says what the client said.
+      # Raise the action only on a server that forbids mods outright.
+      modded-client:
+        enabled: true
+        sensitivity: 1.0
+        min-samples: 1
+        action: LOG
+        vl-threshold: 0.9
+        vl-decay: 0.0
+        # Blank uses the shared alerts.sound.name.
         sound: ""
 
   # ---------------------------------------------------------------------------

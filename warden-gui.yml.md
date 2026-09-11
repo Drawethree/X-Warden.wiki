@@ -277,6 +277,34 @@ menus:
           - "<dark_gray>A freeze also ends when they quit."
           - ""
           - "<yellow>Click to freeze or release."
+      punish:
+        material: IRON_SWORD
+        slot: 30
+        name: "<red><bold>Punish %player%"
+        lore:
+          - "<gray>Every preset from warden-punishments.yml,"
+          - "<gray>with the step that would apply next."
+          - ""
+          - "<yellow>Click to choose. Nothing is applied"
+          - "<yellow>until you confirm a preset."
+      history:
+        material: BOOK
+        slot: 32
+        name: "<white>Punishment history"
+        lore:
+          - "<gray>Everything ever applied to %player%,"
+          - "<gray>and the notes staff left."
+          - ""
+          - "<yellow>Click to open."
+      quarantine:
+        material: ENDER_CHEST
+        slot: 34
+        name: "<white>Quarantine"
+        lore:
+          - "<gray>Items X-Warden took out of %player%'s"
+          - "<gray>inventory: <white>%held% <gray>held"
+          - ""
+          - "<yellow>Click to see them, or hand one back."
       resolve-all:
         material: LIME_CONCRETE
         slot: 40
@@ -402,7 +430,7 @@ menus:
       clear-level:
         material: LIME_DYE
         # custom_model_data: 1007
-        slot: 42
+        slot: 34
         name: "<green>Clear violation levels"
         lore:
           - "<gray>Clears this player's violation levels, so"
@@ -427,6 +455,16 @@ menus:
         name: "<gray>Next finding <dark_gray>(%position% of %total%)"
         lore:
           - "<yellow>Click for the one below this in the list."
+      punish:
+        material: IRON_SWORD
+        slot: 33
+        name: "<red><bold>Punish %player%"
+        lore:
+          - "<gray>Choose a preset from warden-punishments.yml."
+          - "<gray>This finding (#%id%) is recorded with it."
+          - ""
+          - "<yellow>Click to choose. Nothing is applied"
+          - "<yellow>until you confirm a preset."
       back:
         material: BARRIER
         # custom_model_data: 1008
@@ -592,6 +630,117 @@ menus:
         material: ARROW
         slot: 53
         name: "<gray>Next » <dark_gray>(page %page% of %pages%)"
+      back:
+        material: BARRIER
+        slot: 49
+        name: "<red>Back"
+
+  # Every punishment preset, one item each. Nothing is pre-selected; a click
+  # shows the step that applies next, a second click applies it.
+  punish:
+    title: "<dark_red>Punish <dark_gray>| <gray>%player%"
+    rows: 6
+    items:
+      filler:
+        enabled: true
+        material: GRAY_STAINED_GLASS_PANE
+        name: " "
+      # One per preset. The material comes from the preset; %name% %reason%
+      # %next% %prior% %armed% are filled in, and the ladder is appended.
+      preset:
+        material: PAPER
+        slots: [10, 11, 12, 13, 14, 15, 16, 19, 20, 21, 22, 23, 24, 25, 28, 29, 30, 31, 32, 33, 34]
+        name: "%name%"
+        lore:
+          - "%entries%"
+          - ""
+          - "<dark_gray>Reason: <gray>%reason%"
+          - ""
+          - "%armed%"
+      empty:
+        material: BARRIER
+        slot: 40
+        name: "<red>No presets"
+        lore:
+          - "<gray>warden-punishments.yml defines none."
+      back:
+        material: BARRIER
+        slot: 49
+        name: "<red>Back"
+
+  # Punishments and notes on one player. An active row lifts on a second click.
+  history:
+    title: "<dark_red>History <dark_gray>| <gray>%player%"
+    rows: 6
+    items:
+      filler:
+        enabled: true
+        material: GRAY_STAINED_GLASS_PANE
+        name: " "
+      loading:
+        material: LIGHT_GRAY_STAINED_GLASS_PANE
+        slot: 4
+        name: "<gray>Reading..."
+      entry:
+        material: PAPER
+        active-material: RED_CONCRETE
+        slots: [9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35]
+        name: "<white>#%id% <gray>%punishment%"
+        lore:
+          - "<gray>%reason%"
+          - "<dark_gray>%preset% step %step%, by %staff%, %when%"
+          - "%state%"
+          - "%entries%"
+          - "%armed%"
+      empty:
+        material: LIME_CONCRETE
+        slot: 44
+        name: "<green>Nothing on record"
+      notes:
+        material: WRITABLE_BOOK
+        slot: 40
+        name: "<gold>Staff notes"
+        lore:
+          - "%entries%"
+          - ""
+          - "<dark_gray>Add one with /xwarden note <player> <text>"
+      punish:
+        material: IRON_SWORD
+        slot: 42
+        name: "<red>Punish %player%"
+      back:
+        material: BARRIER
+        slot: 49
+        name: "<red>Back"
+
+  # Items taken out of play. A row hands back on a second click.
+  quarantine:
+    title: "<dark_red>Quarantine <dark_gray>| <gray>%player%"
+    rows: 6
+    items:
+      filler:
+        enabled: true
+        material: GRAY_STAINED_GLASS_PANE
+        name: " "
+      loading:
+        material: LIGHT_GRAY_STAINED_GLASS_PANE
+        slot: 4
+        name: "<gray>Reading..."
+      # The material is the item's own where it can be shown.
+      entry:
+        material: CHEST
+        slots: [9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44]
+        name: "<white>#%id% <gray>%item%"
+        lore:
+          - "<gray>Taken from <white>%holder% <dark_gray>- %where%"
+          - "<dark_gray>%reason%, %when%"
+          - "%state%"
+          - ""
+          - "%armed%"
+      empty:
+        material: LIME_CONCRETE
+        slot: 47
+        name: "<green>Nothing in quarantine"
       back:
         material: BARRIER
         slot: 49

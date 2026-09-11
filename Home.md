@@ -15,14 +15,15 @@ The [Economy Server preset](Configuration#preset-packs) tunes it for a server wi
 
 ---
 
-## The four modules
+## The five modules
 
 | Module | What it looks for |
 |---|---|
 | [Automation](Automation) | macros, autoclickers and AFK mining — by consistency, never by speed |
 | [Economy](Economy) | malformed money, multiplier stacking, peer-relative income anomalies, circular payments |
-| [Integrity](Integrity) | the same item existing in two places at once |
-| [Linked Accounts](Linked-Accounts) | accounts that look related, reported and never punished |
+| [Integrity / Anti-Dupe](Anti-Dupe) | the same item in two places at once, caught as it happens and quarantined; relogs, overstacks, contraband, a carry review |
+| [Client](Client-Detection) | cheat clients named as they join, from the brand, the channels, and a probe the client answers itself |
+| [Network / Linked Accounts](Linked-Accounts) | accounts that look related, reported and never punished |
 
 ## What you get, and where
 

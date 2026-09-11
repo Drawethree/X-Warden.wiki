@@ -71,9 +71,85 @@ action:
   log: "recorded it only"
   alert: "told staff"
   command: "ran the configured commands"
+  punish: "applied a punishment preset"
   freeze: "froze them"
   kick: "removed them"
   ban: "banned them"
+
+# --- punishments ---------------------------------------------------------------
+# The presets, their ladders and the command templates live in
+# warden-punishments.yml. These are the lines staff see around them.
+punish-type:
+  ban: "ban"
+  ip-ban: "IP ban"
+  mute: "mute"
+  ip-mute: "IP mute"
+  warn: "warning"
+  kick: "kick"
+usage-punish: "<gray>Usage: <white>/xwarden punish <player> <preset> [reason]</white>. Presets: <white>%presets%</white>. Or open <white>/xwarden report <player></white> and press Punish."
+usage-unpunish: "<gray>Usage: <white>/xwarden unpunish <id> [reason]</white>. The id is in <white>/xwarden history <player></white>."
+usage-history: "<gray>Usage: <white>/xwarden history <player></white>."
+usage-note: "<gray>Usage: <white>/xwarden note <player> <text></white>."
+punish-disabled: "<red>Punishments are switched off in warden-punishments.yml."
+punish-unknown-preset: "<red>There is no preset called <white>%preset%</white>. Presets: <white>%presets%</white>."
+punish-needs-online: "<red>That step needs <white>%player%</white>'s address, and they are offline. It applies the next time they are on."
+punish-vetoed: "<red>Another plugin refused that punishment."
+punish-failed: "<red>The punishment could not be recorded, so nothing was applied. The console says why."
+punish-applied: "<green>Applied a <white>%punishment%</white> to <white>%player%</white> <dark_gray>(#%id%, %preset% step %step%)<green>."
+punish-applied-broadcast: "<gold>%staff% <gray>gave <white>%player%</white> a <white>%punishment%</white> <dark_gray>- <gray>%reason% <dark_gray>(#%id%)"
+punish-lifted: "<green>Lifted #%id%."
+punish-lifted-broadcast: "<gold>%staff% <gray>lifted <white>%player%</white>'s <white>%punishment%</white> <dark_gray>(#%id%)"
+punish-lift-failed: "<red>#%id% could not be lifted: it does not exist, was lifted already, or is not the kind that can be."
+punish-no-presets: "<red>warden-punishments.yml defines no presets."
+punish-menu-step: "<gray>Next step: <white>%next%</white> <dark_gray>(applied %prior% times before)"
+punish-menu-ladder-line: "<dark_gray>  %marker% <gray>%step%"
+punish-ladder-current: "<yellow>>"
+punish-ladder-other: "<dark_gray>-"
+note-added: "<green>Note added on <white>%player%</white>."
+history-header: "<red>Punishments <dark_gray>| <white>%player%"
+history-line: "<dark_gray>#%id% <white>%punishment% <dark_gray>- <gray>%reason% <dark_gray>by %staff%, %when% %state%"
+history-state-active: "<red>(active)"
+history-state-lifted: "<dark_gray>(lifted by %by%)"
+history-state-expired: "<dark_gray>(expired)"
+history-state-done: ""
+history-none: "<gray>No punishments on record."
+history-notes-header: "<gold>Notes"
+history-note-line: "<dark_gray>- <gray>%note% <dark_gray>(%staff%, %when%)"
+history-notes-none: "<gray>No staff notes."
+history-menu-lift: "<yellow>Click once to check, again to lift it."
+
+# --- quarantine ----------------------------------------------------------------
+quarantine-taken: "<red>X-Warden took <white>%item%</white> out of your inventory <dark_gray>(%reason%, #%id%)<red>. Staff can return it if it was yours."
+quarantine-restored-player: "<green>Staff returned <white>%item%</white> to you <dark_gray>(#%id%)<green>."
+usage-quarantine: "<gray>Usage: <white>/xwarden quarantine [player]</white> lists what was taken; <white>/xwarden quarantine restore <id></white> hands it back."
+quarantine-header: "<red>Quarantine <dark_gray>| <white>%player%"
+quarantine-anybody: "everybody, newest first"
+quarantine-line: "<dark_gray>#%id% <white>%item% <dark_gray>- <gray>%reason%, %where% <dark_gray>%when% %state%"
+quarantine-state-restored: "<dark_gray>(restored by %by%)"
+quarantine-state-held: "<red>(held)"
+quarantine-none: "<gray>Nothing in quarantine."
+quarantine-restored: "<green>#%id% handed back."
+quarantine-restore-not-found: "<red>There is no quarantined item #%id%."
+quarantine-restore-already: "<red>#%id% was already handed back."
+quarantine-restore-offline: "<red>The player #%id% was taken from is offline. Try again when they are on - there is no offline inventory to put it in."
+quarantine-restore-unreadable: "<red>#%id% could not be read back into an item. It stays in quarantine; the console has the stored copy."
+usage-unstamp: "<gray>Hold the item and run <white>/xwarden unstamp</white>."
+unstamp-done: "<green>Removed X-Warden's identity from the item in your hand. Save the kit, shop entry or crate reward again now."
+unstamp-nothing: "<gray>The item in your hand carries no identity of X-Warden's."
+
+# --- vulnerabilities -----------------------------------------------------------
+vulns-header: "<red>Known vulnerabilities <dark_gray>| <white>%count% match"
+vulns-line: "<dark_gray>- <white>%plugin% %version% <dark_gray>- <gray>%title% <dark_gray>(%severity%%fixed%)"
+vulns-fixed-in: ", fixed in %version%"
+vulns-none: "<green>No installed plugin matches a known vulnerability <dark_gray>(%entries% entries checked)<green>."
+vulns-empty-list: "<gray>vulnerabilities.yml has no entries yet. Add the plugin versions you know had a dupe."
+status-vulnerable: "%plugin% %version% has a known exploit: %title%. See /xwarden vulns."
+
+# --- other anticheats -----------------------------------------------------------
+usage-sus: "<gray>Usage: <white>/xwarden sus <player></white> - what other anticheats have flagged them for."
+sus-header: "<red>Other anticheats on <white>%player%"
+sus-line: "<dark_gray>#%id% <white>%check% <dark_gray>- <gray>%summary% <dark_gray>%when%"
+sus-none: "<gray>Nothing from other anticheats. They are listened to through anticheats.yml."
 
 # --- the multiplier audit breakdown -------------------------------------------
 # The stages a payout passes through, in the order they are applied.
@@ -339,6 +415,14 @@ help:
   - "<gray>/xwarden alerts [on|off] <dark_gray>- <white>quieten your own alerts"
   - "<gray>/xwarden status <dark_gray>- <white>what Warden can see on this server"
   - "<gray>/xwarden webhook [player] <dark_gray>- <white>post a sample finding to Discord"
+  - "<gray>/xwarden punish <player> <preset> [reason] <dark_gray>- <white>apply a punishment preset"
+  - "<gray>/xwarden unpunish <id> [reason] <dark_gray>- <white>lift a punishment early"
+  - "<gray>/xwarden history <player> <dark_gray>- <white>punishments and staff notes"
+  - "<gray>/xwarden note <player> <text> <dark_gray>- <white>write a staff note"
+  - "<gray>/xwarden quarantine [player|restore <id>] <dark_gray>- <white>items taken out of play"
+  - "<gray>/xwarden unstamp <dark_gray>- <white>strip Warden's identity off a template in your hand"
+  - "<gray>/xwarden vulns <dark_gray>- <white>installed plugins with known exploits"
+  - "<gray>/xwarden sus <player> <dark_gray>- <white>what other anticheats flagged them for"
   - "<gray>/xwarden addons <dark_gray>- <white>what is running alongside Warden"
   - "<gray>/xwarden export <player> [days] <dark_gray>- <white>write the whole case to a file"
   - "<gray>/xwarden reload <dark_gray>- <white>reload the configuration"
@@ -358,6 +442,23 @@ help:
 # =============================================================================
 
 guidance:
+  overstacked-item:
+    - "<gray>A stack larger than the game allows. If a plugin of yours hands these out on purpose, name the material under overstack.ignore-materials."
+    - "<gray>Otherwise ask where it came from. The game itself never makes one."
+  contraband-item:
+    - "<gray>An operator-only item in ordinary hands. If it was taken it is in /xwarden quarantine."
+    - "<gray>Ask how they got it. A staff account testing in survival should hold xwarden.bypass.integrity."
+  container-relog:
+    - "<gray>Repeated relogs with a container open. Look at the gaps between the quits in the readings."
+    - "<gray>Then open /xwarden report and look for a duplicate finding on the same player - the two together are the dupe."
+  carry-review:
+    - "<gray>A pile of value out of proportion to time online. Statistics, not proof."
+    - "<gray>Ask where it came from before anything else; a gift or a sale explains most of these."
+  cheat-client:
+    - "<gray>The client answered for itself. Read the Probe line: that key or text exists only in the named client."
+    - "<gray>A brand or channel match without a probe hit is weaker - check client-signatures.yml before acting."
+  modded-client:
+    - "<gray>A modded client with nothing cheat-specific. Recorded so you know; most are performance mods."
 
   default:
     - "<yellow><bold>What to do"

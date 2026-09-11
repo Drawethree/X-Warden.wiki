@@ -24,6 +24,14 @@ Aliases: `/xwarden`, `/warden`, `/wd`.
 | `/xwarden frozen` | `+ xwarden.freeze` | who is frozen right now |
 | `/xwarden status` | `xwarden.admin` | what Warden can see on this server |
 | `/xwarden webhook <player>` | `xwarden.admin` | post a sample finding to Discord, so the embed can be seen without waiting for a real one |
+| `/xwarden punish <player> <preset> [reason]` | `xwarden.punish` | apply a punishment preset (see [Punishments](Punishments)) |
+| `/xwarden unpunish <id> [reason]` | `xwarden.punish.lift` | lift a punishment early |
+| `/xwarden history <player>` | `xwarden.history` | a player's punishments and staff notes |
+| `/xwarden note <player> <text>` | `xwarden.note` | write a staff note on a player |
+| `/xwarden quarantine [player \| restore <id>]` | `xwarden.quarantine` | items X-Warden took out of play; restore one |
+| `/xwarden unstamp` | `xwarden.quarantine` | strip Warden's identity off a kit/shop/crate template in your hand |
+| `/xwarden vulns` | `xwarden.admin` | installed plugins with known dupes (see [Plugin Vulnerabilities](Plugin-Vulnerabilities)) |
+| `/xwarden sus <player>` | `xwarden.admin` | what other anticheats flagged them for (see [External Anticheats](External-Anticheats)) |
 | `/xwarden export <player> [days]` | `+ xwarden.export` | write the whole case to a file |
 | `/xwarden alerts [on\|off]` | *(the alerts node)* | quieten your own alerts |
 | `/xwarden calibrate [start\|status\|apply\|stop]` | `xwarden.admin` | measure the thresholds from your own players |

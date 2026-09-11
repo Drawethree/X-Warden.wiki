@@ -10,7 +10,11 @@
 * [What It Detects](What-It-Detects)
 * [Automation](Automation)
 * [Economy](Economy)
-* [Integrity](Integrity)
+* [Anti-Dupe](Anti-Dupe)
+* [Client Detection](Client-Detection)
+* [Punishments](Punishments)
+* [Plugin Vulnerabilities](Plugin-Vulnerabilities)
+* [External Anticheats](External-Anticheats)
 * [Linked Accounts](Linked-Accounts)
 * [Calibration](Calibration)
 
@@ -18,6 +22,10 @@
 * [_warden.yml_](warden.yml)
 * [_warden-gui.yml_](warden-gui.yml)
 * [_warden-messages.yml_](warden-messages.yml)
+* [_warden-punishments.yml_](warden-punishments.yml)
+* [_client-signatures.yml_](client-signatures.yml)
+* [_vulnerabilities.yml_](vulnerabilities.yml)
+* [_anticheats.yml_](anticheats.yml)
 
 ### Presets
 * [_balanced.yml_](balanced.yml)
