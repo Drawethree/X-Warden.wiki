@@ -190,9 +190,16 @@ logging:
 #  The url must be an https:// address. Anything else is refused rather than sent
 #  in the clear, and Warden says so in the console once.
 #  Leave the url empty to keep this off. Only high-severity findings are sent.
+#
+#  /xwarden webhook <player> posts a sample finding, so the layout below can be
+#  seen in the channel without waiting for a real one.
 webhook:
   enabled: false
   url: ""
+  # The name and picture the post appears under. Empty keeps whatever the webhook
+  # was created with in Discord.
+  username: ""
+  avatar-url: ""
   min-confidence: 80
   # The least serious action worth posting: LOG, ALERT, COMMAND, FREEZE, KICK or
   # BAN. LOG posts everything Warden records, which on a busy server is a great
@@ -214,18 +221,53 @@ webhook:
   digest:
     enabled: false
     interval-minutes: 1440
+    # %hours% %findings% %players% %busiest%
     title: "X-Warden: the last %hours%h"
+    description: "**Findings:** %findings%\n**Players:** %players%\n%busiest%"
+    # What %busiest% becomes - %check% %count% - or nothing when nothing was found.
+    busiest: "**Busiest check:** %check% (%count%)"
+    colour: 15158332
+  # One embed per finding. Every text here takes:
+  # %player% %uuid% %module% %check% %scope% %confidence% %vl% %action%
+  # %severity% %id% %time% %summary%
+  # Any part left "" is left out of the embed.
   embed:
-    # %player% %uuid% %module% %check% %scope% %confidence% %vl% %action%
-    # %severity% %id% %time% %summary%
     title: "X-Warden flag: %check%"
     description: "**Player:** %player%\n**Module:** %module%\n**Confidence:** %confidence%%\n**Action:** %action%\n\n%summary%"
+    # Where the title links to. A panel, a forum thread, "" for no link.
+    url: ""
+    # Decimal, not hex. 15158332 is red.
+    colour: 15158332
+    # When the finding was made, shown by Discord in the reader's own timezone.
+    timestamp: true
+    # The player's head, top right. Discord fetches the picture from the address,
+    # not your server, so this costs nothing here. Any skin service that takes a
+    # UUID works: https://crafatar.com/avatars/%uuid%?size=64&overlay is another.
+    # On an offline-mode server the UUID is not the player's Mojang one, so the
+    # service shows a default skin rather than theirs.
+    thumbnail: "https://mc-heads.net/avatar/%uuid%/64"
+    # A large picture under the text. "" for none; %uuid% works here too, for
+    # example https://mc-heads.net/body/%uuid%/128
+    image: ""
+    # The small line above the title.
+    author:
+      name: "%player%"
+      icon: "https://mc-heads.net/avatar/%uuid%/32"
+      url: ""
+    # The small line under everything.
+    footer:
+      text: "%severity% - finding #%id%"
+      icon: ""
     # Attach the measurements themselves as embed fields, each next to what an
     # ordinary player looks like on the same one. Without this Discord gets the
     # headline and staff have to open the game to see why.
     include-readings: true
-    # Decimal, not hex. 15158332 is red.
-    colour: 15158332
+    # Side by side, or one under another.
+    readings-inline: true
+    # How each reading is written: %value% %verdict%, then %typical% on the next
+    # line when the check knows what ordinary players look like.
+    readings-verdict: "%value% (%verdict%)"
+    readings-typical: "ordinary players: %typical%"
 
 # =============================================================================
 #  MODULES

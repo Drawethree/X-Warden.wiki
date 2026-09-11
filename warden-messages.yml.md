@@ -188,6 +188,21 @@ status:
 status-nobody-hears: "Nobody online holds the alerts permission, so findings reach no one in chat."
 status-you-are-bypassed: "You hold xwarden.bypass, so nothing you do is ever reported."
 status-webhook-bad-url: "The Discord webhook is on but its url is not https, so nothing is sent."
+# /xwarden webhook [player] - posts a sample finding to Discord so the embed can be
+# seen without waiting for a real one. It skips the filters and the throttle.
+usage-webhook: "<gray>Usage: <white>/xwarden webhook <player></white>. Posts a sample finding about that player to Discord."
+webhook-off: "<red>The Discord webhook is off. Set <white>webhook.enabled</white> and <white>webhook.url</white> in warden.yml."
+webhook-bad-url: "<red>The Discord webhook is on but <white>webhook.url</white> is not an https address, so nothing can be sent."
+webhook-sending: "<gray>Posting a sample finding about <white>%player%</white> to Discord..."
+webhook-sent: "<green>Discord accepted it <dark_gray>(HTTP %status%)<green>. Have a look at the channel."
+webhook-refused: "<red>Discord refused it <dark_gray>(HTTP %status%)<red>. A 400 means it did not like the embed - check the urls under <white>webhook.embed</white>. A 404 means the webhook was deleted."
+webhook-unreachable: "<red>Could not reach Discord. The console says why."
+# What the sample finding says. Written so nobody mistakes it for a real one.
+webhook-sample:
+  summary: "A sample finding posted by /xwarden webhook. Nothing was detected - this is what a real one looks like."
+  reading-label: "Break interval"
+  reading-value: "0.4% variation"
+  reading-typical: "above 15%"
 status-nothing-to-fingerprint: "Duplicate detection has nothing to watch - name materials under integrity.fingerprint."
 # On an inbox row. The checks that report again while somebody is still doing it
 # raise a finding every analysis window, so one macro miner is hundreds of rows.
@@ -323,6 +338,7 @@ help:
   - "<gray>/xwarden preset [name] <dark_gray>- <white>switch preset and reload"
   - "<gray>/xwarden alerts [on|off] <dark_gray>- <white>quieten your own alerts"
   - "<gray>/xwarden status <dark_gray>- <white>what Warden can see on this server"
+  - "<gray>/xwarden webhook [player] <dark_gray>- <white>post a sample finding to Discord"
   - "<gray>/xwarden addons <dark_gray>- <white>what is running alongside Warden"
   - "<gray>/xwarden export <player> [days] <dark_gray>- <white>write the whole case to a file"
   - "<gray>/xwarden reload <dark_gray>- <white>reload the configuration"

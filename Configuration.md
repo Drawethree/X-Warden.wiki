@@ -212,13 +212,42 @@ is logged with its status code, so a webhook you deleted in Discord does not fai
 | Setting | Default | What it does |
 |---|---|---|
 | `enabled` / `url` | `false` / empty | both are needed before anything is sent |
+| `username` / `avatar-url` | empty | the name and picture the post appears under. Empty keeps whatever the webhook was created with in Discord |
 | `min-confidence` | `80` | findings below this are still recorded and still in `/xwarden flags`, just not posted |
 | `min-action` | `ALERT` | the least serious action worth posting. `LOG` posts everything recorded, which on a busy server is a great deal |
 | `modules` | `[]` | which modules to post. Empty means all of them |
 | `throttle-seconds` | `30` | repeats about the same player and the same check are held back for this long |
-| `embed.include-readings` | `true` | attach the measurements themselves, each next to what an ordinary player produces |
-| `embed.title` / `.description` | | `%player% %uuid% %module% %check% %scope% %confidence% %vl% %action% %severity% %id% %time% %summary%` |
+
+`/xwarden webhook <player>` posts a sample finding about that player, skipping the filters and the
+throttle, and tells you what Discord answered — so the layout below can be seen in the channel
+without waiting for a real one.
+
+### The embed
+
+Every text under `embed` takes the same placeholders: `%player% %uuid% %module% %check% %scope%
+%confidence% %vl% %action% %severity% %id% %time% %summary%`. Any part left `""` is left out of the
+embed rather than sent blank.
+
+| Setting | Default | What it does |
+|---|---|---|
+| `embed.title` | `X-Warden flag: %check%` | |
+| `embed.description` | player, module, confidence, action, then `%summary%` | Discord markdown works here |
+| `embed.url` | empty | where the title links to — a panel, a forum thread |
 | `embed.colour` | `15158332` | decimal, not hex |
+| `embed.timestamp` | `true` | when the finding was made, shown in the reader's own timezone |
+| `embed.thumbnail` | `https://mc-heads.net/avatar/%uuid%/64` | the player's head, top right |
+| `embed.image` | empty | a large picture under the text — `https://mc-heads.net/body/%uuid%/128` for the whole skin |
+| `embed.author.name` / `.icon` / `.url` | `%player%` / a small head / empty | the small line above the title |
+| `embed.footer.text` / `.icon` | `%severity% - finding #%id%` / empty | the small line under everything |
+| `embed.include-readings` | `true` | attach the measurements themselves, each next to what an ordinary player produces |
+| `embed.readings-inline` | `true` | side by side, or one under another |
+| `embed.readings-verdict` | `%value% (%verdict%)` | how each reading is written |
+| `embed.readings-typical` | `ordinary players: %typical%` | the line under it, when the check knows what ordinary looks like |
+
+**The player's head costs your server nothing.** Discord fetches the picture from the address in
+`thumbnail`, not from you, so any skin service that takes a UUID works —
+`https://crafatar.com/avatars/%uuid%?size=64&overlay` is another. On an offline-mode server the UUID
+is not the player's Mojang one, so the service shows a default skin rather than theirs.
 
 **The throttle is not optional in spirit.** Discord rate-limits each webhook, and one determined macro
 is enough to reach that limit — at which point *nothing* gets through, not just the repeats. Set it
@@ -232,7 +261,13 @@ webhook:
     enabled: false
     interval-minutes: 1440
     title: "X-Warden: the last %hours%h"
+    description: "**Findings:** %findings%\n**Players:** %players%\n%busiest%"
+    busiest: "**Busiest check:** %check% (%count%)"
+    colour: 15158332
 ```
+
+`%hours%`, `%findings%`, `%players%` and `%busiest%` work in the title and the description;
+`%busiest%` becomes the `busiest` line — `%check%` and `%count%` — or nothing when nothing was found.
 
 One summary post covering everything found since the last one — for owners who want to know the
 server is being watched without a message per finding. It is **separate from** the per-finding posts,

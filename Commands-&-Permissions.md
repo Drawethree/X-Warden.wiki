@@ -23,6 +23,7 @@ Aliases: `/xwarden`, `/warden`, `/wd`.
 | `/xwarden unfreeze <player>` | `+ xwarden.freeze` | release a frozen player |
 | `/xwarden frozen` | `+ xwarden.freeze` | who is frozen right now |
 | `/xwarden status` | `xwarden.admin` | what Warden can see on this server |
+| `/xwarden webhook <player>` | `xwarden.admin` | post a sample finding to Discord, so the embed can be seen without waiting for a real one |
 | `/xwarden export <player> [days]` | `+ xwarden.export` | write the whole case to a file |
 | `/xwarden alerts [on\|off]` | *(the alerts node)* | quieten your own alerts |
 | `/xwarden calibrate [start\|status\|apply\|stop]` | `xwarden.admin` | measure the thresholds from your own players |
