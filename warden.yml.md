@@ -1,6 +1,6 @@
 ```yaml
 # =============================================================================
-#  X-Warden - anti-abuse for prison servers
+#  X-Warden - anti-abuse for any server with an economy
 # =============================================================================
 #
 #  Every message in warden-messages.yml is MiniMessage. Menus live in

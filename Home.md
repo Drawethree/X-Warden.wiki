@@ -1,11 +1,14 @@
 # X-Warden
 
-Anti-abuse for prison servers. It detects and proves the three things that actually kill a prison
-economy — **automated mining**, **economy exploits** and **duping** — and gives staff enough evidence
-to judge each one in under thirty seconds.
+Anti-abuse for any server with an economy. It detects and proves the three things that actually kill
+one — **automated mining**, **economy exploits** and **duping** — and gives staff enough evidence to
+judge each one in under thirty seconds.
 
-Runs on any Paper or Spigot server with **no required dependencies**. Install X-Prison alongside it and it
-hooks straight into the core, gaining economy auditing that nothing else on the platform can offer.
+Built for prison, where it does the most, and at home on survival, skyblock, factions, towns or
+anything else where money can be earned, exploited or duplicated. It runs on any Paper or Spigot
+server with **no required dependencies**; beside Vault it tracks the economy, and beside X-Prison it
+hooks straight into the core and gains economy auditing that nothing else on the platform can offer.
+The [Economy Server preset](Configuration#preset-packs) tunes it for a server with no prison in it.
 
 > **New to it?** Start with [Installation](Installation), then read
 > [What It Detects](What-It-Detects) before you promise anything to your players.
