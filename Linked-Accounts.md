@@ -19,8 +19,22 @@ Behavioural, not just address-based, because a VPN defeats address matching on i
 | Identical client settings | the same locale and client brand |
 | Identical mining fingerprint | automation signals that match unusually closely |
 
-Each carries a configurable weight, and the result is a confidence score. Only links above
-`min-confidence` are shown.
+Each carries a configurable weight, and the result is a confidence score: the matched weight as a
+share of the total. The shipped weights sum to 1, so each reads directly as a percentage:
+
+| Signal | `signal-weights` | Default |
+|---|---|---|
+| Shared connection | `address` | `0.60` |
+| Join and leave together | `join-timing` | `0.10` |
+| Pay each other | `payments` | `0.15` |
+| Identical client settings | `locale` | `0.05` |
+| Identical mining fingerprint | `automation` | `0.10` |
+
+Only links at or above `min-confidence` (`60`) are shown. A shared connection on its own is exactly
+that floor, so two accounts from one address are listed — one person's Java and Bedrock accounts,
+for instance — and every further signal that matches lifts them above the pairs that only share a
+router. Note that a Java and a Bedrock client never match on *client settings*: Geyser reports its
+own client brand, and that signal needs both locale and brand to agree.
 
 ## Addresses are never stored
 

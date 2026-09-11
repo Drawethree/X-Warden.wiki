@@ -1037,15 +1037,20 @@ modules:
       min-score: 40
       max-difference: 5
 
-    # What each signal contributes to the confidence figure.
+    # What each signal contributes to the confidence figure. Confidence is the
+    # matched weight as a share of the total, so with these five summing to 1 a
+    # weight reads directly as a percentage.
     signal-weights:
-      # Same connection. Strong, but a VPN defeats it and a shared house
-      # produces it honestly - which is exactly why this is never acted on.
-      address: 0.45
-      join-timing: 0.15
-      payments: 0.20
+      # Same connection. On its own this is exactly min-confidence, so two
+      # accounts from one address are listed - a Java and a Bedrock account of
+      # the same person, say - and anything else that matches lifts them above
+      # the pairs that only share a router. A VPN defeats it and a shared house
+      # produces it honestly, which is exactly why this is never acted on.
+      address: 0.60
+      join-timing: 0.10
+      payments: 0.15
       locale: 0.05
-      automation: 0.15
+      automation: 0.10
 
     checks:
       # Pairs above min-confidence are written into /xwarden flags so there is a
