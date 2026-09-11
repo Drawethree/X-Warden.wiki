@@ -90,9 +90,15 @@ disabled-worlds: []
 #  Storage
 # -----------------------------------------------------------------------------
 storage:
+  # Where Warden keeps its own data - the ledger, findings, fingerprints and
+  # sessions. Warden is its own plugin and keeps its own database by default; it
+  # never writes into X-Prison's tables. The X-Prison features - currency events,
+  # pickaxe identity, sell prices - work the same whichever option you pick, so
+  # this is only about where Warden's rows live.
+  #
+  #   h2     Warden's own embedded file (warden.mv.db in this folder). Default.
   #   auto   share X-Prison's database when the core is installed, and use
-  #          Warden's own H2 file when it is not. One database to back up.
-  #   h2     always Warden's own embedded file, even alongside X-Prison.
+  #          Warden's own H2 file when it is not - one database to back up.
   #   mysql  a MySQL server, for keeping Warden's data off the machine the
   #          server runs on. One server per database: Warden issues its own row
   #          ids in memory, so two servers pointed at the same database hand out
@@ -102,7 +108,7 @@ storage:
   # native binaries that fail on musl and on some ARM hosts - and because it is
   # what the test suite runs against, so the storage path you get is the one
   # that is actually tested.
-  type: auto
+  type: h2
   # File name for h2, inside this folder. The .mv.db suffix is added for you.
   file: warden
   mysql:
