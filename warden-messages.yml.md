@@ -429,6 +429,11 @@ help:
   - "<dark_gray>Only the commands your rank can run are listed."
   - "<dark_gray><strikethrough>                                        "
 
+# The help list is shown a page at a time (/xwarden help, /xwarden help 2, ...).
+# These footer lines carry the page number. %page% %pages% %next%
+help-page-more: "<dark_gray>Page <white>%page%<dark_gray>/<white>%pages%<dark_gray> - <yellow>/xwarden help %next%<dark_gray> for more"
+help-page-last: "<dark_gray>Page <white>%page%<dark_gray>/<white>%pages%<dark_gray> - that is everything"
+
 # =============================================================================
 #  WHAT TO DO
 # =============================================================================
