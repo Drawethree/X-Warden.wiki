@@ -46,6 +46,10 @@ is what lets go:
 Note that `unload` takes the **addon's name** and `load` takes the **file name**; they are rarely
 the same word. Tab completion offers the right kind for each.
 
+The [dashboard](Dashboard)'s Addons page does the same thing without the typing: **Unload** on the
+row, replace the jar, then pick it from the list of jars in the folder that are not loaded. The panel
+cannot unload *itself* — that request would succeed and then have nothing left to answer with.
+
 An addon that another loaded addon depends on will not unload — unload the dependent first. The
 console names it.
 

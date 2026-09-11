@@ -14,10 +14,11 @@ It is an [addon](Addons), not a plugin.
 4. **Change that password immediately.** Until you do, and while the panel is reachable from outside,
    it prints a warning on every startup.
 
-`/xwarden addons` lists it, and can stop or start it without a restart. To install a new version,
-see [upgrading an addon](Addons#upgrading-one-without-a-restart) — the panel's own Addons page can
-start, stop and load, but **unloading is in-game only**, because a panel that unloaded itself would
-have no way to answer the request that did it.
+`/xwarden addons` lists it, and can stop or start it without a restart. The panel's own Addons page
+does the same for every addon — start, stop, unload and load, which is a whole
+[upgrade without a restart](Addons#upgrading-one-without-a-restart) from the browser. The one
+exception is the panel itself: it cannot stop or unload itself, because the request would succeed,
+the server would stop, and the reply would never arrive. Use `/xwarden addons` in game for that.
 
 ## Settings
 

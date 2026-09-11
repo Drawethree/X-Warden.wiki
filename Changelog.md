@@ -14,7 +14,8 @@
 - **Upgrading an addon without restarting.** `/xwarden addons unload <name>` lets go of the jar so
   the file can be replaced, then `/xwarden addons load <file>.jar` reads the new one. Stopping an
   addon is not enough by itself: a stopped addon still holds its jar open, so replacing the file and
-  starting it again ran the version it started with.
+  starting it again ran the version it started with. The [dashboard](Dashboard)'s Addons page does
+  the same without the typing — every addon but itself.
 - **A public API of its own.** The developer contract moved into
   [X-WardenAPI](https://github.com/Drawethree/X-WardenAPI), so nothing compiles against the plugin
   itself. Nine areas — findings, ledger, economy, item integrity, linked accounts, automation,

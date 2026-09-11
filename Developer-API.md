@@ -228,6 +228,7 @@ if (warden.apiVersion() >= 2) {
 |---|---|
 | 1 | the nine area APIs, `apiVersion()`, the addon contract, the addon registry methods |
 | 2 | `unloadAddon(String)` |
+| 3 | `addonFileNames()` |
 
 ## Managing addons
 
@@ -236,6 +237,7 @@ List<XWardenAddonInfo> loaded = warden.getLoadedAddons();
 warden.disableAddon("Dashboard");            // stops it; the jar stays open
 warden.unloadAddon("Dashboard");             // stops it and lets go of the jar
 warden.loadAddonFromFile("MyAddon-2.0.jar"); // reads a jar from plugins/X-Warden/addons/
+List<String> jars = warden.addonFileNames();  // every jar in the folder, loaded or not
 ```
 
 **`disableAddon` is not `unloadAddon`.** Disabling calls `onDisable` and leaves the addon loaded
