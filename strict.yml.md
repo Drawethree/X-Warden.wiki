@@ -41,6 +41,11 @@ modules:
       circulation-anomaly:
         min-samples: 2
         vl-threshold: 0.9
+      # A tighter carry review that works with a smaller crowd online. It still
+      # only ever logs; raising that is a deliberate edit in warden.yml.
+      carry-review:
+        sensitivity: 0.8
+        min-samples: 6
   automation:
     score-threshold: 50
     sustained-windows: 2

@@ -33,7 +33,7 @@ menus:
     items:
       filler:
         enabled: true
-        material: GRAY_STAINED_GLASS_PANE
+        material: BLACK_STAINED_GLASS_PANE
         name: " "
       inbox:
         material: WRITABLE_BOOK
@@ -139,7 +139,7 @@ menus:
           - "<dark_gray>gather enough data to have an opinion."
       filler:
         enabled: true
-        material: GRAY_STAINED_GLASS_PANE
+        material: BLACK_STAINED_GLASS_PANE
         name: " "
       flag:
         # Warden colours this row by how serious the finding is; the material
@@ -205,7 +205,7 @@ menus:
     items:
       filler:
         enabled: true
-        material: GRAY_STAINED_GLASS_PANE
+        material: BLACK_STAINED_GLASS_PANE
         name: " "
       loading:
         material: LIGHT_GRAY_STAINED_GLASS_PANE
@@ -225,7 +225,7 @@ menus:
           - "<yellow>A reason to look, not a verdict."
       economy:
         material: GOLD_INGOT
-        slot: 13
+        slot: 12
         name: "<red><bold>Money"
         lore:
           - "<gray>Violation level: <white>%vl% <gray>across <white>%currencies% <gray>currencies"
@@ -234,20 +234,20 @@ menus:
           - "%entries%"
       integrity:
         material: CHEST
-        slot: 15
+        slot: 13
         name: "<red><bold>Items"
         lore:
           - "%entries%"
       links:
         material: PLAYER_HEAD
         head-owner: "%uuid%"
-        slot: 21
+        slot: 14
         name: "<red><bold>Linked accounts"
         lore:
           - "%entries%"
       flags:
         material: WRITABLE_BOOK
-        slot: 23
+        slot: 15
         name: "<red><bold>Flag history"
         lore:
           - "%entries%"
@@ -266,7 +266,7 @@ menus:
           - "%armed%"
       freeze:
         material: PACKED_ICE
-        slot: 38
+        slot: 29
         name: "<aqua>%freeze_verb% %player%"
         lore:
           - "<gray>%freeze_state%"
@@ -279,7 +279,7 @@ menus:
           - "<yellow>Click to freeze or release."
       punish:
         material: IRON_SWORD
-        slot: 30
+        slot: 31
         name: "<red><bold>Punish %player%"
         lore:
           - "<gray>Every preset from warden-punishments.yml,"
@@ -289,7 +289,7 @@ menus:
           - "<yellow>until you confirm a preset."
       history:
         material: BOOK
-        slot: 32
+        slot: 33
         name: "<white>Punishment history"
         lore:
           - "<gray>Everything ever applied to %player%,"
@@ -298,7 +298,7 @@ menus:
           - "<yellow>Click to open."
       quarantine:
         material: ENDER_CHEST
-        slot: 34
+        slot: 38
         name: "<white>Quarantine"
         lore:
           - "<gray>Items X-Warden took out of %player%'s"
@@ -329,7 +329,7 @@ menus:
     items:
       filler:
         enabled: true
-        material: GRAY_STAINED_GLASS_PANE
+        material: BLACK_STAINED_GLASS_PANE
         name: " "
       summary:
         material: PAPER
@@ -343,7 +343,7 @@ menus:
       readings:
         material: SPYGLASS
         # custom_model_data: 1002
-        slot: 20
+        slot: 11
         name: "<white><bold>What Warden measured"
         lore:
           - "%entries%"
@@ -353,7 +353,7 @@ menus:
       guidance:
         material: OAK_SIGN
         # custom_model_data: 1003
-        slot: 24
+        slot: 15
         name: "<yellow><bold>What to do next"
         lore:
           - "%entries%"
@@ -363,7 +363,7 @@ menus:
         material: PLAYER_HEAD
         # custom_model_data: 1004
         head-owner: "%uuid%"
-        slot: 38
+        slot: 28
         name: "<white>Full report on %player%"
         lore:
           - "<gray>Mining rhythm, money, items and linked"
@@ -373,7 +373,7 @@ menus:
       teleport:
         material: ENDER_PEARL
         # custom_model_data: 1005
-        slot: 39
+        slot: 29
         name: "<white>Go to %player%"
         lore:
           - "<gray>They are currently <white>%online%<gray>."
@@ -387,7 +387,7 @@ menus:
       freeze:
         material: PACKED_ICE
         # custom_model_data: 1010
-        slot: 37
+        slot: 30
         name: "<aqua>%freeze_verb% %player%"
         lore:
           - "<gray>%freeze_state%"
@@ -402,7 +402,7 @@ menus:
       watch:
         material: ENDER_EYE
         # custom_model_data: 1006
-        slot: 41
+        slot: 31
         name: "<white>Watch %player%"
         lore:
           - "<gray>Audits every payout of theirs in full"
@@ -414,7 +414,7 @@ menus:
       resolve:
         material: LIME_CONCRETE
         # custom_model_data: 1009
-        slot: 40
+        slot: 32
         name: "<green>Mark as resolved"
         lore:
           - "<gray>Takes this finding out of the flag list"
@@ -445,13 +445,13 @@ menus:
       # hidden at the ends of the list.
       previous-flag:
         material: SPECTRAL_ARROW
-        slot: 43
+        slot: 38
         name: "<gray>Previous finding <dark_gray>(%position% of %total%)"
         lore:
           - "<yellow>Click for the one above this in the list."
       next-flag:
         material: SPECTRAL_ARROW
-        slot: 44
+        slot: 42
         name: "<gray>Next finding <dark_gray>(%position% of %total%)"
         lore:
           - "<yellow>Click for the one below this in the list."
@@ -468,7 +468,7 @@ menus:
       back:
         material: BARRIER
         # custom_model_data: 1008
-        slot: 36
+        slot: 40
         name: "<red>Back to flags"
 
   # Every currency a player has moved or been flagged on, opened from the money
@@ -480,7 +480,7 @@ menus:
     items:
       filler:
         enabled: true
-        material: GRAY_STAINED_GLASS_PANE
+        material: BLACK_STAINED_GLASS_PANE
         name: " "
       currency:
         material: GOLD_INGOT
@@ -537,7 +537,7 @@ menus:
     items:
       filler:
         enabled: true
-        material: GRAY_STAINED_GLASS_PANE
+        material: BLACK_STAINED_GLASS_PANE
         name: " "
       loading:
         material: LIGHT_GRAY_STAINED_GLASS_PANE
@@ -609,7 +609,7 @@ menus:
           - "<dark_gray>Warden never acts on this by itself."
       filler:
         enabled: true
-        material: GRAY_STAINED_GLASS_PANE
+        material: BLACK_STAINED_GLASS_PANE
         name: " "
       link:
         material: PLAYER_HEAD
@@ -643,7 +643,7 @@ menus:
     items:
       filler:
         enabled: true
-        material: GRAY_STAINED_GLASS_PANE
+        material: BLACK_STAINED_GLASS_PANE
         name: " "
       # One per preset. The material comes from the preset; %name% %reason%
       # %next% %prior% %armed% are filled in, and the ladder is appended.
@@ -675,7 +675,7 @@ menus:
     items:
       filler:
         enabled: true
-        material: GRAY_STAINED_GLASS_PANE
+        material: BLACK_STAINED_GLASS_PANE
         name: " "
       loading:
         material: LIGHT_GRAY_STAINED_GLASS_PANE
@@ -720,7 +720,7 @@ menus:
     items:
       filler:
         enabled: true
-        material: GRAY_STAINED_GLASS_PANE
+        material: BLACK_STAINED_GLASS_PANE
         name: " "
       loading:
         material: LIGHT_GRAY_STAINED_GLASS_PANE

@@ -38,6 +38,11 @@ modules:
       circulation-anomaly:
         min-samples: 50
         vl-threshold: 2.0
+      # More people online and a wider margin before the carry review has an
+      # opinion. It only ever logs, whatever the preset.
+      carry-review:
+        sensitivity: 2.0
+        min-samples: 15
   automation:
     score-threshold: 75
     sustained-windows: 5
