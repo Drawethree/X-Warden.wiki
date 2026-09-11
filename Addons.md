@@ -26,9 +26,32 @@ Addons: 2
 | `/xwarden addons` | lists what is loaded, and whether it is running |
 | `/xwarden addons enable <name>` | starts one that is loaded but stopped |
 | `/xwarden addons disable <name>` | stops one without unloading it |
+| `/xwarden addons unload <name>` | stops it **and lets go of its jar**, so the file can be replaced |
 | `/xwarden addons load <file>.jar` | loads a jar you have just dropped in, without a restart |
 
-All four need `xwarden.admin`.
+All five need `xwarden.admin`.
+
+## Upgrading one without a restart
+
+**Disabling an addon does not release its jar.** The addon stays loaded against the same
+classloader, so replacing the file and enabling it again runs the version it started with. Unload
+is what lets go:
+
+```
+/xwarden addons unload Dashboard
+   ... replace the jar in plugins/X-Warden/addons/ ...
+/xwarden addons load X-Warden-Dashboard-1.1.0.jar
+```
+
+Note that `unload` takes the **addon's name** and `load` takes the **file name**; they are rarely
+the same word. Tab completion offers the right kind for each.
+
+An addon that another loaded addon depends on will not unload — unload the dependent first. The
+console names it.
+
+Replacing a jar while it is still loaded is safe in the sense that nothing is corrupted: X-Warden
+loads every addon from its own private copy, so the file on disk is never the one being read. It
+simply has no effect until the addon is unloaded and loaded again.
 
 Each addon gets its own folder — `plugins/X-Warden/addons/<Addon Name>/` — for its config and data.
 Deleting the jar removes the addon; the folder stays, so its settings survive an upgrade.

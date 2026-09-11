@@ -158,8 +158,12 @@ addon-enabled: "<green>Started <white>%addon%</white>."
 addon-disabled: "<gray>Stopped <white>%addon%</white>."
 addon-loaded: "<green>Loaded <white>%addon%</white>."
 addon-load-failed: "<red>Could not load <white>%addon%</white>. Check the console for the reason."
+# Unload lets go of the jar, which stop does not: a stopped addon still holds the file open, so
+# replacing it and starting it again runs the code it started with. Unload, replace the jar, load.
+addon-unloaded: "<gray>Unloaded <white>%addon%</white>. Its jar can be replaced now, then loaded with <white>/xwarden addons load <file></white>."
+addon-unload-failed: "<red>Could not unload <white>%addon%</white>. It may not be installed, or another addon may depend on it - the console says which."
 addon-unchanged: "<gray>Nothing to do - <white>%addon%</white> is already in that state, or is not installed."
-addon-usage: "<red>Try <white>/xwarden addons</white>, or <white>/xwarden addons enable|disable|load <name></white>."
+addon-usage: "<red>Try <white>/xwarden addons</white>, or <white>/xwarden addons enable|disable|unload <name></white>, or <white>/xwarden addons load <file></white>."
 status-footer: "<dark_gray>Run <white>/xwarden help</white> for what you can ask it."
 status:
   platform: "Platform"
