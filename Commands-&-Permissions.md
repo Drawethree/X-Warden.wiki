@@ -28,6 +28,10 @@ Aliases: `/xwarden`, `/warden`, `/wd`.
 | `/xwarden calibrate [start\|status\|apply\|stop]` | `xwarden.admin` | measure the thresholds from your own players |
 | `/xwarden preset <name>` | `xwarden.admin` | switch preset and reload |
 | `/xwarden reload` | `xwarden.admin` | reload the configuration |
+| `/xwarden addons` | `xwarden.admin` | what is loaded from `plugins/X-Warden/addons/`, and whether it is running |
+| `/xwarden addons enable\|disable <name>` | `xwarden.admin` | start or stop one without unloading it |
+| `/xwarden addons unload <name>` | `xwarden.admin` | stop it **and let go of its jar**, so the file can be replaced |
+| `/xwarden addons load <file>.jar` | `xwarden.admin` | load a jar you have just dropped in, without a restart |
 | `/xwarden verify <code>` | *(none)* | answer a verification prompt |
 | `/xwarden help` | none | the command list, minus what your rank cannot run. Answered for anybody, so a moderator holding only `xwarden.alerts` has a route forward |
 

@@ -97,8 +97,28 @@ same thing arrive as one alert with a count of what was held back. A duplicated 
 finding on that same player is a different module and still comes straight through — proof is never
 held back behind statistics.
 
+## In a browser, if you want it
+
+Everything above is in the game by default — a chest menu and twenty `/xwarden` subcommands, and
+nothing else to run. If you would rather read it in a browser, the
+**[Dashboard](Dashboard)** is an [addon](Addons) that serves the same thing on a port: findings and
+their evidence, player reports, the ledger, duplicates, links and mining scores, plus a live feed and
+a settings editor. Staff accounts get per-page permissions, optional two-factor sign-in, and an audit
+log of everything anyone does through it.
+
+It is optional and it is off until you install it. Read
+[exposing it safely](Dashboard#exposing-it-safely) first — that login can freeze players and reverse
+balances.
+
 ## Privacy
 
-X-Warden **contacts nothing**. The only outbound connection it ever makes is the Discord webhook you
-configure yourself: no telemetry, no update check, no metrics. Connection addresses are never stored
-— what is stored is a hash under a salt generated on your server, which never leaves it.
+**The plugin contacts nothing.** No telemetry, no update check, no metrics. The only outbound
+connection it ever makes is the Discord webhook you configure yourself. Connection addresses are
+never stored — what is stored is a hash under a salt generated on your server, which never leaves it.
+
+**The dashboard**, if you install it, listens on a port rather than calling out, and it keeps its own
+accounts in its own database beside X-Warden's. One exception worth knowing: the panel shows player
+heads, and the **viewer's browser** fetches those from an avatar service by UUID. That request comes
+from whoever has the page open, not from your server, and the page falls back to a plain initial when
+the service cannot be reached — so a panel on an isolated network still works and still reaches
+nothing.

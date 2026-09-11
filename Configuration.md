@@ -28,6 +28,25 @@ The presets live inside the jar and are not editable, but you can read them here
 [lenient](lenient.yml) · [balanced](balanced.yml) · [strict](strict.yml). Copy the values you want
 into `warden.yml` instead, where they will then outrank any preset.
 
+## How X-Warden writes to your file
+
+Three things change `warden.yml` without you opening it: `/xwarden preset`, applying a
+[calibration](Calibration), and the [dashboard](Dashboard)'s settings page.
+
+All three **change the one line the setting lives on and leave every other byte alone**. Most of this
+file is the comments explaining what a false positive on each check looks like, and they are the part
+worth keeping. The first change of each session copies the file into `plugins/X-Warden/backups/`
+first.
+
+Anything that cannot be placed beyond doubt is **refused rather than guessed at**, and X-Warden says
+which kind of doubt it was — a list, a nested block, a value spanning several lines, or a key that
+appears twice in the same place. Those you edit by hand and then run `/xwarden reload`.
+
+One consequence worth knowing: **writing a value back that matches the shipped default is not the
+same as resetting it.** A key you have not changed defers to the preset, so a setting that reads as
+the default in your file will still take the preset's value. The dashboard flags this before you save
+and tells you what the setting will actually read as afterwards.
+
 ## Per-check settings
 
 Every check has the same shape:
@@ -183,5 +202,46 @@ to wait — a log is not worth a stall.
 
 ## Webhook
 
-Leave `url` empty to keep it off. Only high-severity findings are sent. This is the **only** outbound
-connection X-Warden ever makes.
+Findings posted to Discord. Leave `url` empty to keep it off. This is the **only** outbound connection
+X-Warden itself ever makes.
+
+The url must be an `https://` address — anything else is refused rather than sent in the clear, and
+X-Warden says so in the console once rather than failing in silence. Any reply of HTTP 300 or above
+is logged with its status code, so a webhook you deleted in Discord does not fail invisibly.
+
+| Setting | Default | What it does |
+|---|---|---|
+| `enabled` / `url` | `false` / empty | both are needed before anything is sent |
+| `min-confidence` | `80` | findings below this are still recorded and still in `/xwarden flags`, just not posted |
+| `min-action` | `ALERT` | the least serious action worth posting. `LOG` posts everything recorded, which on a busy server is a great deal |
+| `modules` | `[]` | which modules to post. Empty means all of them |
+| `throttle-seconds` | `30` | repeats about the same player and the same check are held back for this long |
+| `embed.include-readings` | `true` | attach the measurements themselves, each next to what an ordinary player produces |
+| `embed.title` / `.description` | | `%player% %uuid% %module% %check% %scope% %confidence% %vl% %action% %severity% %id% %time% %summary%` |
+| `embed.colour` | `15158332` | decimal, not hex |
+
+**The throttle is not optional in spirit.** Discord rate-limits each webhook, and one determined macro
+is enough to reach that limit — at which point *nothing* gets through, not just the repeats. Set it
+to `0` only if you know the volume you are inviting.
+
+### Digest
+
+```yaml
+webhook:
+  digest:
+    enabled: false
+    interval-minutes: 1440
+    title: "X-Warden: the last %hours%h"
+```
+
+One summary post covering everything found since the last one — for owners who want to know the
+server is being watched without a message per finding. It is **separate from** the per-finding posts,
+not a replacement: with both on you get each high-severity flag as it happens and the roll-up as well.
+
+Two things differ from the posts above. A window in which nothing was found **posts nothing** — a
+daily zero teaches people to ignore the channel. And the digest counts everything recorded, ignoring
+`min-confidence` and `min-action`, so a server where nothing clears the bar still gets a summary with
+real numbers in it.
+
+The interval is a floor of 15 minutes and is measured from when the plugin started, so the first one
+lands an interval after startup rather than shortly after.

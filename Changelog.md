@@ -1,5 +1,32 @@
 # Changelog
 
+## Unreleased
+
+- **A web dashboard.** A browser panel, shipped as an [addon](Addons) — drop the jar into
+  `plugins/X-Warden/addons/` and open port 8095. Findings with their evidence, player reports, the
+  ledger, duplicate items, linked accounts and mining scores, plus a live feed and a settings editor.
+  Staff accounts get per-page permissions and optional two-factor sign-in, and everything anyone does
+  through it is recorded. See [Dashboard](Dashboard).
+- **An addon system.** Any jar in `plugins/X-Warden/addons/` is loaded at startup in dependency
+  order and listed by `/xwarden addons`. Addons start and stop without a restart, each gets its own
+  folder for config and data, and one that fails to load says why in a sentence rather than a stack
+  trace — without stopping the others. See [Addons](Addons).
+- **Upgrading an addon without restarting.** `/xwarden addons unload <name>` lets go of the jar so
+  the file can be replaced, then `/xwarden addons load <file>.jar` reads the new one. Stopping an
+  addon is not enough by itself: a stopped addon still holds its jar open, so replacing the file and
+  starting it again ran the version it started with.
+- **A public API of its own.** The developer contract moved into
+  [X-WardenAPI](https://github.com/Drawethree/X-WardenAPI), so nothing compiles against the plugin
+  itself. Nine areas — findings, ledger, economy, item integrity, linked accounts, automation,
+  modules, staff actions and configuration — and a version number, so an addon built against a newer
+  X-Warden refuses politely instead of throwing. See [Developer API](Developer-API).
+- **`/xwarden preset` no longer rewrites your config.** Most of `warden.yml` is comments explaining
+  what a false positive on each check looks like, and switching preset used to re-emit the whole
+  document through a YAML library, reindenting it and degrading it a little each time. Every write
+  X-Warden makes now changes the one line the setting lives on and leaves every other byte alone.
+  Anything it cannot place beyond doubt — a list, a nested block, a key that appears twice — it
+  refuses rather than guesses, and the file is backed up before the first change of each session.
+
 ## 1.0.0
 
 First release.

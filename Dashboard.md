@@ -10,11 +10,14 @@ It is an [addon](Addons), not a plugin.
 1. Drop `X-Warden-Dashboard.jar` into `plugins/X-Warden/addons/`.
 2. Start the server. It creates `plugins/X-Warden/addons/Dashboard/config.yml` and prints the address
    it is listening on.
-3. Open `http://<your-server-ip>:8090` and sign in with `admin` / `changeme`.
+3. Open `http://<your-server-ip>:8095` and sign in with `admin` / `changeme`.
 4. **Change that password immediately.** Until you do, and while the panel is reachable from outside,
    it prints a warning on every startup.
 
-`/xwarden addons` lists it, and can stop or start it without a restart.
+`/xwarden addons` lists it, and can stop or start it without a restart. To install a new version,
+see [upgrading an addon](Addons#upgrading-one-without-a-restart) — the panel's own Addons page can
+start, stop and load, but **unloading is in-game only**, because a panel that unloaded itself would
+have no way to answer the request that did it.
 
 ## Settings
 
@@ -22,7 +25,7 @@ It is an [addon](Addons), not a plugin.
 
 | Setting | Default | What it does |
 |---|---|---|
-| `port` | `8090` | Port the panel listens on. 8090 rather than 8085 so it does not clash with the X-Prison dashboard on a server running both. |
+| `port` | `8095` | Port the panel listens on. Not 8085 or 8090, which the X-Prison and X-PrivateMines panels take - a prison server may well be running both. If it is still occupied the panel names the port on startup rather than failing quietly. |
 | `host` | `""` | Interface to bind. Empty means every interface — see below. |
 | `superuser.username` / `.password` | `admin` / `changeme` | Created on first start, only while no accounts exist. Stored as a bcrypt hash. |
 | `jwt.secret` | `""` | Leave blank; a random secret is generated on first start and written back. |
@@ -51,7 +54,7 @@ server {
     ssl_certificate_key /etc/letsencrypt/live/warden.example.com/privkey.pem;
 
     location / {
-        proxy_pass http://127.0.0.1:8090;
+        proxy_pass http://127.0.0.1:8095;
         proxy_set_header Host              $host;
         proxy_set_header X-Real-IP         $remote_addr;
         proxy_set_header X-Forwarded-For   $proxy_add_x_forwarded_for;

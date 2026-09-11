@@ -209,6 +209,43 @@ X-Warden is usually enabled **after** other plugins and addons, so registering d
 `onEnable` will find nothing. Wait for `PluginEnableEvent` for `X-Warden` instead — that also covers
 somebody installing it later without a restart.
 
+## Versioning
+
+`XWardenAPI` only ever grows, so a method you compiled against does not disappear. What can happen is
+the reverse: you build against a newer X-Warden than the server is running, and the call site throws
+`NoSuchMethodError` — a stack trace nobody can act on.
+
+`apiVersion()` counts the additions since the contract was first published. Check it before calling
+anything added after the version you built against, and refuse politely instead:
+
+```java
+if (warden.apiVersion() >= 2) {
+    warden.unloadAddon("MyAddon");
+}
+```
+
+| Version | Added |
+|---|---|
+| 1 | the nine area APIs, `apiVersion()`, the addon contract, the addon registry methods |
+| 2 | `unloadAddon(String)` |
+
+## Managing addons
+
+```java
+List<XWardenAddonInfo> loaded = warden.getLoadedAddons();
+warden.disableAddon("Dashboard");            // stops it; the jar stays open
+warden.unloadAddon("Dashboard");             // stops it and lets go of the jar
+warden.loadAddonFromFile("MyAddon-2.0.jar"); // reads a jar from plugins/X-Warden/addons/
+```
+
+**`disableAddon` is not `unloadAddon`.** Disabling calls `onDisable` and leaves the addon loaded
+against the same classloader, which still holds its jar open — so replacing the file and enabling it
+again runs the version it started with. Unloading closes the classloader, which is what makes a new
+jar readable. See [Addons](Addons#upgrading-one-without-a-restart).
+
+`unloadAddon` refuses while another loaded addon declares `X-Warden-Depends` on this one, and names
+the dependent in the console.
+
 ## Economy
 
 ```java
