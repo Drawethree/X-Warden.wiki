@@ -651,10 +651,12 @@ modules:
       #
       # FALSE POSITIVE, and the one thing to know: a kit, shop entry or crate
       # reward that was saved from an item that already carried an identity
-      # hands every buyer the same one. Warden notices when one identity turns
-      # up in several different players' hands, reports it as a template rather
-      # than a dupe, takes nothing, and names the fix: hold the item, run
-      # /xwarden unstamp, and save the template again.
+      # hands every buyer the same one. The first two buyers look exactly like
+      # a dupe handed to a friend and are treated as one: both are flagged and
+      # the second copy is quarantined. The third buyer is what tells the two
+      # apart, so at that point Warden reports a template rather than a dupe,
+      # withdraws those findings, hands the copy back, and names the fix: hold
+      # the item, run /xwarden unstamp, and save the template again.
       all-unstackable: true
       # Materials never to stamp, whatever the setting above says. Items that
       # some other plugin rewrites on every use belong here.
@@ -700,7 +702,8 @@ modules:
       # ever deleted: the item is stored in full and also written to Warden's log.
       enabled: true
       # One identity seen in this many different players' hands is a template
-      # (see all-unstackable above), not a dupe. Nothing is taken from anybody.
+      # (see all-unstackable above), not a dupe. Whatever was taken from the
+      # holders before this one is handed back and their findings withdrawn.
       template-holders: 3
       # Restored items are kept in the record this long. Items nobody has
       # restored are kept for ever.

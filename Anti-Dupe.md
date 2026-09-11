@@ -36,9 +36,12 @@ Restore it with `/xwarden quarantine restore <id>`, or from the Quarantine butto
 report. It comes back with a fresh identity, because staff have decided both copies are legitimate.
 
 **Kits, shops and crates.** If you save a reward from an item that already carries an identity, every
-player who receives it holds the same id. X-Warden notices one identity in several different hands,
-reports it as a template rather than a dupe, takes nothing, and tells you to hold the item and run
-`/xwarden unstamp`, then save it again.
+player who receives it holds the same id. The first two holders look exactly like a dupe handed to a
+friend, and are treated as one: both are flagged and the second copy is quarantined. The third holder
+is what tells the two apart - at that point X-Warden reports a template rather than a dupe, withdraws
+those findings, hands the quarantined copy back (or names its id if that holder is offline), and tells
+you to hold the item and run `/xwarden unstamp`, then save it again. `quarantine.template-holders` is
+where that number lives.
 
 ## The relog dupe, overstacks and contraband
 
