@@ -1,11 +1,14 @@
 # Installation
 
-1. Drop `X-Warden-1.0.0.jar` into `plugins/`.
+1. Drop `X-Warden-1.1.0.jar` into `plugins/`.
 2. Start the server.
 3. Type `/xwarden`.
 
 There is no step four. There are **no required dependencies** — X-Prison, Vault and PlaceholderAPI
 are all optional, and X-Warden works out what is present and says so in your console.
+
+Already running 1.0.0? See [Upgrading](Upgrading) — drop the new jar in and start; your settings
+are kept and every change the upgrade makes is named in the console.
 
 ## Requirements
 
@@ -14,7 +17,7 @@ are all optional, and X-Warden works out what is present and says so in your con
 | Server | Paper or Spigot 1.21.8. H2 and the connection pool are fetched through the server's `libraries:` block, so the machine needs to reach Maven Central the first time it starts |
 | Java | 21, which is what Minecraft 1.21 itself requires |
 | Folia | **not supported** — `folia-supported: false` is declared, rather than left to fail at runtime |
-| Database | its own H2 file by default, or MySQL (one server per database), or X-Prison's database when the core is installed |
+| Database | its own H2 file by default. MySQL (one server per database) with one setting, or X-Prison's own database with `storage.type: auto` when the core is installed |
 
 ## What it writes
 
@@ -23,36 +26,68 @@ On first start, into `plugins/X-Warden/`:
 | File | What it is |
 |---|---|
 | `warden.yml` | modules, thresholds, actions, storage, webhook |
-| `warden-gui.yml` | the staff menus |
+| `warden-gui.yml` | the staff menus, and every line they write into lore |
 | `warden-messages.yml` | every line staff or players see, including the guidance text |
+| `warden-punishments.yml` | the punishment presets and their ladders |
+| `client-signatures.yml` | what marks a client as a cheat, a mod, or harmless |
+| `vulnerabilities.yml` | plugin versions with a known dupe or money exploit |
+| `anticheats.yml` | the other anticheats whose flags `/xwarden sus` collects |
+| `presets/` | `balanced.yml`, `lenient.yml`, `strict.yml`, and any preset you drop in |
 | `network-salt.txt` | the salt used to hash connection addresses; never leaves your server |
 | `warden.mv.db` | the database, unless you configured MySQL |
+| `logs/` | X-Warden's own log, rotated |
+| `backups/` | a copy of a config file taken before the first write of each run |
+| `reports/` | case files written by `/xwarden export` |
+| `addons/` | jars X-Warden loads alongside itself, such as the dashboard |
 
 > ⚠️ **`warden.mv.db` is the ledger, the violation history, the fingerprints and the sessions.**
 > Back it up. To regenerate a default config, delete the individual `.yml` file — never the folder.
 
-When an update adds a setting, it is merged into your `warden.yml` **with its comment** on the next
-start. A value you have already set is never changed by an update.
+When an update adds a setting, it is written into your `warden.yml` **with its comment**, at the
+end of its section, on the next start — nothing else in the file moves. A value you have already
+set is never changed by an update, with one exception the [Upgrading](Upgrading) page describes:
+a pairing an earlier version shipped broken.
 
 ## Reading the startup banner
 
-The banner is the whole install report. A healthy start looks like this:
+The banner is the whole install report. A healthy start on a server with X-Prison looks like this:
 
 ```
-X-Prison found. Using its database, text renderer and pickaxe identity,
-  and watching its currency events directly.
-Running on X-Prison, storing data in X-Prison's database.
-Economy data comes from X-Prison.
-Module economy / integrity / automation / network enabled.
-Preset 'balanced', 4 of 4 modules running. Settings are in plugins\X-Warden. Start with /xwarden.
+X-Prison found. Using its text renderer and pickaxe identity, and watching its currency events directly.
+Storing Warden's data separately from X-Prison, because storage.type is h2 rather than auto.
+Running on X-Prison, storing data in its own database.
+Module economy enabled.
+Module integrity enabled.
+Every unstackable item carries an identity; duplicates are found as they move and the copy is quarantined.
+Module automation enabled.
+Module network enabled.
+Module client enabled.
+Client detection: 3 probe signatures, probe on.
+No installed plugin matches a known vulnerability (9 entries checked).
+
+X-Warden v1.1.0 enabled
+ │ Platform  X-Prison
+ │ Database  its own (h2)
+ │ Economy   X-Prison
+ │ Modules   5/5
+ │ Preset    balanced
+ │ Config    plugins\X-Warden
+ │ Startup   412ms
+ └ Start with /xwarden
 ```
 
-Two lines are worth acting on if you see them:
+Lines worth acting on if you see them:
 
-- **"Module economy is not running: no economy plugin is installed for it to watch."** Expected on a
-  server with neither X-Prison nor Vault. Install one to unlock the economy module.
-- **"Duplicate detection has nothing to watch."** You are running without X-Prison and have not named
-  any item classes. See [Integrity](Integrity).
+- **"No economy is available, so economy checks are off."** Expected on a server with neither
+  X-Prison nor Vault. Install one to unlock the economy module; mining automation, item duplication,
+  linked accounts and client detection are unaffected.
+- **"[tuning] ... can never alert"** — a threshold you changed cannot be reached at that check's
+  reporting rate. The line says which check and what the arithmetic is; see
+  [Configuration](Configuration).
+- **"[vulnerability] ..."** — an installed plugin's version is listed with a known dupe or money
+  exploit, with the source link. See [Plugin Vulnerabilities](Plugin-Vulnerabilities).
+- **"warden.yml upgrade: ..."** — one line per change an upgrade made to your file. See
+  [Upgrading](Upgrading).
 
 ## Upgrading from the X-Prison addon
 

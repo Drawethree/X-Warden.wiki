@@ -136,9 +136,10 @@ detects what it was built for and then downgrades itself to a log line.
 
 That is why the two automation checks reporting a *fact* rather than a trend act on their first
 reading — `break-speed` at `vl-threshold: 0.9` and `challenge-failed` at `0.8`, both with
-`vl-decay: 0.0`. Break speed is reported once per mining session and a new session needs five idle
-minutes; an unanswered prompt cannot repeat until its cooldown expires. Anything higher is never
-reached by either of them.
+`vl-decay: 0.0`. Break speed is reported again every `repeat-windows` for as long as the rate stays
+over the ceiling, so a persistent exploiter builds a level; an unanswered prompt cannot repeat until
+its cooldown expires. A threshold above what one finding is worth would silence
+`challenge-failed` for good, and X-Warden names a check in that state with a `[tuning]` line.
 
 The composite is the opposite case and stays cumulative: `vl-threshold: 2.0` against `vl-decay: 0.1`,
 which is about four reports, or roughly six minutes of unbroken machine-like mining.

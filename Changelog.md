@@ -1,6 +1,52 @@
 # Changelog
 
-## Unreleased
+## 1.1.0
+
+The headline features, then everything else that arrived since 1.0.0. Already on 1.0.0? See
+[Upgrading](Upgrading).
+
+- **Real-time anti-dupe with quarantine.** Every unstackable item gets an identity the first time
+  X-Warden sees it in a real container — a player's inventory, an ender chest, a chest, a hopper, a
+  shulker box's contents — and the same identity in two places at once is caught the moment it
+  happens, not at the next sweep. The copy that should not exist is taken into quarantine, stored
+  in full, never deleted, and handed back with a click or `/xwarden quarantine restore`. Two holders
+  of one identity look exactly like a dupe handed to a friend and are treated as one; the third
+  holder is what tells a kit, shop or crate template apart, at which point the earlier findings are
+  withdrawn, the copy is handed straight back, and `/xwarden unstamp` fixes the template for good.
+  The relog dupe, overstacked stacks and operator-only contraband are caught too, and a carry review
+  flags wealth out of proportion to time online. See [Anti-Dupe](Anti-Dupe).
+- **A punishment system with escalating presets.** `/xwarden punish`, a button on every player
+  report and evidence screen, and `warden-punishments.yml`: named ladders for ban, IP-ban, mute,
+  IP-mute, warn and kick, with full history and staff notes. It runs your ban plugin's commands
+  where you configure them and applies timed bans and mutes itself where you do not. X-Warden never
+  picks a preset for you — staff decide. See [Punishments](Punishments).
+- **Cheat client detection.** As a player joins, X-Warden reads the client brand, the plugin
+  channels it registers, and — on Java clients — briefly asks the client to resolve a key only a
+  particular cheat mod defines. Meteor, Wurst and LiquidBounce ship; the list is yours to edit in
+  `client-signatures.yml`. A confirmed cheat client is kicked by default. Bedrock players are never
+  probed. See [Client Detection](Client-Detection).
+- **A plugin vulnerability finder.** Installed plugins are checked against `vulnerabilities.yml` on
+  every start; a version with a known dupe or money exploit is named in the console, in
+  `/xwarden status` and on Discord, with the source link behind the claim. The list ships with
+  entries for X-Prison, EssentialsX, QuickShop-Hikari, Towny and BentoBox, each resting on the
+  developer's own release notes. See [Plugin Vulnerabilities](Plugin-Vulnerabilities).
+- **One place for every anticheat.** `/xwarden sus` lists what Grim, Vulcan, Matrix or Spartan
+  flagged a player for, beside X-Warden's own findings. X-Warden never acts on another anticheat's
+  flag. See [External Anticheats](External-Anticheats).
+- **Discord posts for punishments and vulnerabilities**, each its own editable embed.
+- **Violation levels survive a restart.** The level that decides when a check escalates is written
+  through on every change and restored before any module starts, so a nightly restart no longer
+  hands every cheater a clean slate.
+- **Upgrading keeps every setting you chose.** `warden.yml` is brought up to date one line at a
+  time: new keys go in with their comment at the end of their section, nine threshold pairings 1.0.0
+  shipped unreachable are corrected where a file still carries exactly that pairing, every change is
+  named in the console, and the original is copied to `backups/` first. See [Upgrading](Upgrading).
+- **Every word on a menu is yours to change.** Each menu in `warden-gui.yml` has a `text:` block
+  for the lines it writes into lore, and `warden-messages.yml` holds the words and colours every
+  reading is shown with. See [Configuration](Configuration#text).
+- **A page-at-a-time `/xwarden help`**, listing every subcommand.
+
+Also new since 1.0.0:
 
 - **Presets are files now, and yours to edit.** `balanced`, `lenient` and `strict` are written to
   `plugins/X-Warden/presets/` on the first start, and any `.yml` in that folder is a preset from the
@@ -52,8 +98,9 @@
   the same without the typing — every addon but itself.
 - **A public API of its own.** The developer contract moved into
   [X-WardenAPI](https://github.com/Drawethree/X-WardenAPI), so nothing compiles against the plugin
-  itself. Nine areas — findings, ledger, economy, item integrity, linked accounts, automation,
-  modules, staff actions and configuration — and a version number, so an addon built against a newer
+  itself. Ten areas — findings, ledger, economy, item integrity, linked accounts, automation,
+  modules, client detection, staff actions and configuration — and a version number, so an addon
+  built against a newer
   X-Warden refuses politely instead of throwing. See [Developer API](Developer-API).
 - **`/xwarden preset` no longer rewrites your config.** Most of `warden.yml` is comments explaining
   what a false positive on each check looks like, and switching preset used to re-emit the whole

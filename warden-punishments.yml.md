@@ -1,6 +1,9 @@
 ```yaml
 # =============================================================================
 #  X-Warden - punishments
+#
+#  This file, with every key explained, is also on the wiki:
+#  https://github.com/Drawethree/X-Warden/wiki/warden-punishments.yml
 # =============================================================================
 #
 #  A preset is a named ladder: the first time it is applied to a player the

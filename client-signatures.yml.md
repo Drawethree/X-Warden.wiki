@@ -1,6 +1,9 @@
 ```yaml
 # =============================================================================
 #  X-Warden - client signatures
+#
+#  This file, with every key explained, is also on the wiki:
+#  https://github.com/Drawethree/X-Warden/wiki/client-signatures.yml
 # =============================================================================
 #
 #  How Warden recognises the client a player joins with. Three sources, in

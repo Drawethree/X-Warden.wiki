@@ -1,6 +1,9 @@
 ```yaml
 # =============================================================================
 #  X-Warden - anti-abuse for any server with an economy
+#
+#  This file, with every key explained, is also on the wiki:
+#  https://github.com/Drawethree/X-Warden/wiki/warden.yml
 # =============================================================================
 #
 #  Every message in warden-messages.yml is MiniMessage. Menus live in
@@ -20,8 +23,8 @@
 #                  scales the confidence of the finding instead.
 #    min-samples   how much data the check needs before it is allowed to have an
 #                  opinion. A check below its minimum is silent, not lenient.
-#    action        LOG, ALERT, COMMAND, FREEZE, KICK or BAN. See "actions"
-#                  below.
+#    action        LOG, ALERT, COMMAND, PUNISH, FREEZE, KICK or BAN. See
+#                  "actions" below.
 #    vl-threshold  how much violation level has to build up before the action
 #                  fires. Until then the check only logs.
 #    vl-decay      how much violation level drains away per minute.
@@ -35,11 +38,27 @@
 #  A banned paying customer is a refund, a bad review and an evening you will not
 #  get back. Every statistical check here ships on ALERT for that reason. Watch
 #  what your own server produces for a week before you give anything a punishment.
-#  The single exception is duplicate-item, which is proof rather than statistics.
+#  The two exceptions are duplicate-item, which is proof rather than statistics,
+#  and cheat-client, which is the client's own statement about itself.
+#
+#  A NOTE ON vl-threshold AND vl-decay
+#
+#  A check that cannot report again before decay has taken back more than one
+#  finding is worth has a ceiling, and a ceiling under vl-threshold means the
+#  check detects what it was built for and tells nobody, for ever. The pairings
+#  shipped here are reachable on purpose: a finding is worth at most 0.90 and
+#  decay is charged per minute. Warden checks the arithmetic on every start and
+#  names any check you have tuned out of reach with a [tuning] line.
 #
 # =============================================================================
 
 enabled: true
+
+# Which upgrades Warden has already applied to this file. Managed by the plugin
+# on start; leave it alone. An older file is brought up to date one line at a
+# time, every change is named in the console, and the original is copied to
+# backups/ first.
+config-version: 2
 
 # Which preset the thresholds start from. A preset is a file in
 # plugins/X-Warden/presets/ - edit one, copy one under a new name, or drop in
@@ -130,6 +149,10 @@ violation-retention-days: 60
 #    LOG      recorded and visible in /xwarden flags; nothing reaches chat
 #    ALERT    staff holding xwarden.alerts are told, with a click to investigate
 #    COMMAND  runs that check's commands: list, with %player% and %uuid% filled
+#    PUNISH   applies the punishment preset named on the check (preset: <id>,
+#             from warden-punishments.yml), stepping up its ladder the way a
+#             staff member would from the menu. A check with no preset alerts
+#             and does nothing more, and the console says so.
 #    FREEZE   holds the player still until staff release them
 #    KICK     removes them, with the check id in the reason
 #    BAN      bans them
@@ -231,9 +254,9 @@ webhook:
   username: ""
   avatar-url: ""
   min-confidence: 80
-  # The least serious action worth posting: LOG, ALERT, COMMAND, FREEZE, KICK or
-  # BAN. LOG posts everything Warden records, which on a busy server is a great
-  # deal - ALERT is the same set your staff already see in chat.
+  # The least serious action worth posting: LOG, ALERT, COMMAND, PUNISH, FREEZE,
+  # KICK or BAN. LOG posts everything Warden records, which on a busy server is
+  # a great deal - ALERT is the same set your staff already see in chat.
   min-action: ALERT
   # Which modules to post. Empty means all of them.
   modules: []
@@ -558,9 +581,8 @@ modules:
         sensitivity: 1.0
         min-samples: 500
         action: ALERT
-        # Reachable on purpose: a finding is worth at most 0.90 and decay is PER MINUTE,
-        # so the old pairing drained faster than repeat findings could fill it and this
-        # check could never reach its action. Alerts after three scans, about 15 minutes of earning far above your other players.
+        # Alerts after three scans: about 15 minutes of earning far above your
+        # other players.
         vl-threshold: 2.0
         vl-decay: 0.05
         # Blank uses the shared alerts.sound.name.
@@ -575,9 +597,7 @@ modules:
         sensitivity: 1.0
         min-samples: 25
         action: ALERT
-        # Reachable on purpose: a finding is worth at most 0.90 and decay is PER MINUTE,
-        # so the old pairing drained faster than repeat findings could fill it and this
-        # check could never reach its action. Alerts after three scans, about 15 minutes.
+        # Alerts after three scans, about 15 minutes.
         vl-threshold: 2.0
         vl-decay: 0.05
         # Blank uses the shared alerts.sound.name.
@@ -593,9 +613,8 @@ modules:
         sensitivity: 1.0
         min-samples: 1
         action: ALERT
-        # Reachable on purpose: a finding is worth at most 0.90 and decay is PER MINUTE,
-        # so the old pairing drained faster than repeat findings could fill it and this
-        # check could never reach its action. Alerts after two scans, about 10 minutes - a ring is stronger evidence than a peer comparison.
+        # Alerts after two scans, about 10 minutes - a ring is stronger evidence
+        # than a peer comparison.
         vl-threshold: 1.5
         vl-decay: 0.05
         # Blank uses the shared alerts.sound.name.
@@ -611,9 +630,7 @@ modules:
         sensitivity: 1.0
         min-samples: 1
         action: ALERT
-        # Reachable on purpose: a finding is worth at most 0.90 and decay is PER MINUTE,
-        # so the old pairing drained faster than repeat findings could fill it and this
-        # check could never reach its action. Alerts after two scans, about 10 minutes.
+        # Alerts after two scans, about 10 minutes.
         vl-threshold: 1.5
         vl-decay: 0.05
         # Blank uses the shared alerts.sound.name.
@@ -829,9 +846,9 @@ modules:
       # The same item identity existing in two places at once.
       #
       # There is no arrangement of legitimate play that produces this, which is
-      # why it is the only check in Warden that ships above ALERT is even
-      # worth considering. It is still ALERT by default, because you should see
-      # it work on your own server before you let it act.
+      # why it is one of the two checks in Warden for which shipping above ALERT
+      # is even worth considering. It is still ALERT by default, because you
+      # should see it work on your own server before you let it act.
       #
       # NOT A FALSE POSITIVE, but worth knowing: an addon that stores items
       # without registering a container source is invisible here, so a duplicate
@@ -865,9 +882,7 @@ modules:
         sensitivity: 1.0
         min-samples: 5
         action: LOG
-        # Reachable on purpose: a finding is worth at most 0.90 and decay is PER MINUTE,
-        # so the old pairing drained faster than repeat findings could fill it and this
-        # check could never reach its action. Alerts after two sweeps, about 30 minutes at the shipped scan interval.
+        # Alerts after two sweeps, about 30 minutes at the shipped scan interval.
         vl-threshold: 1.5
         vl-decay: 0.02
         # Blank uses the shared alerts.sound.name.

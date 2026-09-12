@@ -1,6 +1,9 @@
 ```yaml
 # =============================================================================
 #  X-Warden - other anticheats
+#
+#  This file, with every key explained, is also on the wiki:
+#  https://github.com/Drawethree/X-Warden/wiki/anticheats.yml
 # =============================================================================
 #
 #  Warden listens to the flags other anticheats raise and writes them into the

@@ -7,7 +7,6 @@ Aliases: `/xwarden`, `/warden`, `/wd`.
 | Command | Needs | What it does |
 |---|---|---|
 | `/xwarden` | `xwarden.admin` | the hub menu |
-| `/xwarden resolve <id>` | `xwarden.admin` | mark one finding as handled so it leaves the flag list |
 | `/xwarden flags [module] [--text]` | `xwarden.admin` | everything flagged, worst first. Repeats of the same check on the same player are one row, carrying the count |
 | `/xwarden flag <id>` | `xwarden.admin` | open one finding, its measurements and what to do about it. The id is on every alert and every inbox row |
 | `/xwarden report <player> [--text]` | `xwarden.admin` | one screen: score, money, items, links, ledger |
@@ -17,32 +16,32 @@ Aliases: `/xwarden`, `/warden`, `/wd`.
 | `/xwarden rollback <player> <time> [--apply]` | `+ xwarden.rollback` | balance reversal, dry-run by default |
 | `/xwarden links [player]` | `+ xwarden.links` | accounts that look related |
 | `/xwarden vl <player> [reset]` | `xwarden.admin` | violation levels |
-| `/xwarden resolve <id>` | `xwarden.admin` | mark one finding as handled |
+| `/xwarden resolve <id>` | `xwarden.admin` | mark one finding as handled so it leaves the flag list |
 | `/xwarden resolve <player> all` | `xwarden.admin` | mark every open finding on a player as handled |
 | `/xwarden freeze <player> [duration]` | `+ xwarden.freeze` | hold a player still while you walk over |
 | `/xwarden unfreeze <player>` | `+ xwarden.freeze` | release a frozen player |
 | `/xwarden frozen` | `+ xwarden.freeze` | who is frozen right now |
 | `/xwarden status` | `xwarden.admin` | what Warden can see on this server |
-| `/xwarden webhook <player>` | `xwarden.admin` | post a sample finding to Discord, so the embed can be seen without waiting for a real one |
-| `/xwarden punish <player> <preset> [reason]` | `xwarden.punish` | apply a punishment preset (see [Punishments](Punishments)) |
-| `/xwarden unpunish <id> [reason]` | `xwarden.punish.lift` | lift a punishment early |
-| `/xwarden history <player>` | `xwarden.history` | a player's punishments and staff notes |
-| `/xwarden note <player> <text>` | `xwarden.note` | write a staff note on a player |
-| `/xwarden quarantine [player \| restore <id>]` | `xwarden.quarantine` | items X-Warden took out of play; restore one |
-| `/xwarden unstamp` | `xwarden.quarantine` | strip Warden's identity off a kit/shop/crate template in your hand |
+| `/xwarden webhook [player]` | `xwarden.admin` | post a sample finding to Discord, so the embed can be seen without waiting for a real one |
+| `/xwarden punish <player> <preset> [reason]` | `+ xwarden.punish` | apply a punishment preset (see [Punishments](Punishments)) |
+| `/xwarden unpunish <id> [reason]` | `+ xwarden.punish.lift` | lift a punishment early |
+| `/xwarden history <player>` | `+ xwarden.history` | a player's punishments and staff notes |
+| `/xwarden note <player> <text>` | `+ xwarden.note` | write a staff note on a player |
+| `/xwarden quarantine [player \| restore <id>]` | `+ xwarden.quarantine` | items X-Warden took out of play; restore one |
+| `/xwarden unstamp` | `+ xwarden.quarantine` | strip Warden's identity off a kit/shop/crate template in your hand |
 | `/xwarden vulns` | `xwarden.admin` | installed plugins with known dupes (see [Plugin Vulnerabilities](Plugin-Vulnerabilities)) |
 | `/xwarden sus <player>` | `xwarden.admin` | what other anticheats flagged them for (see [External Anticheats](External-Anticheats)) |
 | `/xwarden export <player> [days]` | `+ xwarden.export` | write the whole case to a file |
 | `/xwarden alerts [on\|off]` | *(the alerts node)* | quieten your own alerts |
 | `/xwarden calibrate [start\|status\|apply\|stop]` | `xwarden.admin` | measure the thresholds from your own players |
-| `/xwarden preset <name>` | `xwarden.admin` | switch preset and reload |
+| `/xwarden preset [name]` | `xwarden.admin` | switch preset and reload; with no name, which preset is running and which are installed |
 | `/xwarden reload` | `xwarden.admin` | reload the configuration |
 | `/xwarden addons` | `xwarden.admin` | what is loaded from `plugins/X-Warden/addons/`, and whether it is running |
 | `/xwarden addons enable\|disable <name>` | `xwarden.admin` | start or stop one without unloading it |
 | `/xwarden addons unload <name>` | `xwarden.admin` | stop it **and let go of its jar**, so the file can be replaced |
 | `/xwarden addons load <file>.jar` | `xwarden.admin` | load a jar you have just dropped in, without a restart |
 | `/xwarden verify <code>` | *(none)* | answer a verification prompt |
-| `/xwarden help` | none | the command list, minus what your rank cannot run. Answered for anybody, so a moderator holding only `xwarden.alerts` has a route forward |
+| `/xwarden help [page]` | none | the command list, a page at a time, minus what your rank cannot run. Answered for anybody, so a moderator holding only `xwarden.alerts` has a route forward |
 
 > The `+` rows need **`xwarden.admin` as well as** the node shown. The extra nodes narrow what an
 > admin may do; they do not grant access on their own.
@@ -71,8 +70,13 @@ verification challenge, and a frozen player can still run it.
 | `xwarden.links` | op | view accounts that look related |
 | `xwarden.freeze` | op | hold a player still, and see who is frozen |
 | `xwarden.export` | op | write a case file on one player to disk |
+| `xwarden.punish` | op | apply a punishment preset to a player |
+| `xwarden.punish.lift` | op | lift a punishment early |
+| `xwarden.history` | op | read a player's punishment history and staff notes |
+| `xwarden.note` | op | write a staff note on a player |
+| `xwarden.quarantine` | op | list and restore items X-Warden took out of play; `/xwarden unstamp` |
 | `xwarden.bypass` | **false** | exempt from every check |
-| `xwarden.bypass.<module>` | **false** | exempt from one module: `economy`, `integrity`, `automation`, `network` |
+| `xwarden.bypass.<module>` | **false** | exempt from one module: `economy`, `integrity`, `automation`, `network`, `client` — the last for staff testing a modded client |
 
 Give `xwarden.bypass` to staff and build accounts. A bypassed player is never reported.
 
@@ -96,10 +100,14 @@ Each check has an `action` in `warden.yml`, and every statistical check ships on
 | `LOG` | recorded and visible in `/xwarden flags`; nothing reaches chat |
 | `ALERT` | staff holding `xwarden.alerts` are told, with a click-to-investigate link |
 | `COMMAND` | runs the `commands:` list for that check, with `%player%` and `%uuid%` substituted |
+| `PUNISH` | applies the punishment preset named on the check (`preset:`), stepping up its ladder the way a staff member would; a check with no preset alerts and does nothing more |
 | `FREEZE` | holds the player in place. Released by `/xwarden unfreeze`, by quitting, or by `actions.freeze-minutes` (which now ships in `warden.yml`) |
 | `KICK` | removes them, with the check id in the reason |
 | `BAN` | bans them |
 
 An action only fires once the check's `vl-threshold` is reached. Until then it logs. A finding adds
 its confidence as a fraction — a 90%-confident finding adds 0.9 — so a threshold of 3.0 needs roughly
-three confident findings. `duplicate-item` is the exception at 0.9, so the very first duplicate acts.
+three confident findings. `duplicate-item` (0.9) and `cheat-client` (0.9) are the exceptions, so the
+very first finding of either acts — they are proof and a statement, not statistics. Every pairing
+that ships is reachable, and a `[tuning]` line in the console names any check your own edit has
+tuned out of reach.

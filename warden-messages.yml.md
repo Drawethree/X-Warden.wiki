@@ -1,6 +1,9 @@
 ```yaml
 # =============================================================================
 #  X-Warden messages
+#
+#  This file, with every key explained, is also on the wiki:
+#  https://github.com/Drawethree/X-Warden/wiki/warden-messages.yml
 # =============================================================================
 #  Every line is MiniMessage: https://docs.advntr.dev/minimessage/format.html
 #  Set a line to "" to silence it completely - an empty line sends nothing at
@@ -31,6 +34,45 @@ severity:
   strong: "strong"
   worth-a-look: "worth a look"
   weak: "weak"
+
+# --- readings ----------------------------------------------------------------
+#  The word a menu or a text report shows next to a measurement. The key is the
+#  token X-Warden stores with the finding and never changes; only how it reads
+#  is yours. %verdict% in "other" is a token the shipped checks do not produce.
+verdict:
+  machine-like: "<dark_red>machine-like"
+  unusual: "<red>unusual"
+  borderline: "<gold>borderline"
+  normal: "<green>normal"
+  not-measured: "<dark_gray>not measured"
+  other: "<gray>%verdict%"
+#  The colour a reading's label takes, by the same token.
+verdict-colour:
+  machine-like: "<dark_red>"
+  unusual: "<red>"
+  borderline: "<gold>"
+  normal: "<green>"
+  not-measured: "<dark_gray>"
+  other: "<gray>"
+#  The overall mining score in words: 85 and above, 70, 50, and everything below.
+composite-verdict:
+  certain: "Almost certainly automated"
+  likely: "Looks automated"
+  watching: "Worth watching"
+  person: "Looks like a person"
+#  The line above the signals. %colour% and %symbol% come from the severity band
+#  the score falls in, %verdict% from composite-verdict, %score% is 0 to 100.
+composite-line: "%colour%%symbol% %verdict% <dark_gray>(%score%/100)"
+#  How a signal's bar and label are coloured, by its score: 0.85 and above, 0.6,
+#  0.35, everything below, and one that could not be measured.
+signal-colour:
+  strong: "<dark_red>"
+  high: "<red>"
+  mid: "<gold>"
+  low: "<green>"
+  unmeasured: "<dark_gray>"
+#  What stands in for a name X-Warden never learned.
+player-name-unknown: "unknown"
 
 # --- alerts ------------------------------------------------------------------
 #  Sent to anyone holding xprison.warden.alerts. Kept to four short lines,
@@ -188,6 +230,8 @@ calibrate-idle: "<gray>Not calibrating. Start with <white>/xwarden calibrate sta
 calibrate-header: "<gray>Calibration: <white>%players%</white> players so far, <white>%remaining%</white> to go."
 calibrate-line: "<gray>  %baseline%<dark_gray>: <white>%current%</white> <dark_gray>-> <white>%suggested%</white> <dark_gray>(%samples% readings) %verdict%"
 calibrate-not-enough: "<gray>Not enough yet. Needs at least <white>%players%</white> different players before it will suggest anything."
+calibrate-verdict-changed: "<yellow>worth changing"
+calibrate-verdict-close: "<green>close enough"
 calibrate-apply-hint: "<gray>Happy with those? <white>/xwarden calibrate apply</white> writes them into warden.yml."
 calibrate-applied: "<green>Wrote <white>%count%</white> baselines and reloaded. Watch your scores for a day."
 calibrate-write-failed: "<red>Could not write the baselines into warden.yml. Check the file is not read-only."
@@ -215,6 +259,25 @@ flags-text-footer: "<dark_gray>Showing %shown% of %count%. <white>/xwarden resol
 report-text-header: "<red>Warden on <white>%player% <dark_gray>(%uuid%)"
 report-text-line: "<dark_gray> - <gray>%label%<dark_gray>: <white>%value%"
 report-text-footer: "<dark_gray>Open <white>/xwarden report %player%</white> in game for the full screen."
+# The rows of the text report, and how the mining score reads on it.
+report-text:
+  automation: "Automation"
+  level: "Level, %module%"
+  findings: "Findings"
+  findings-value: "%recorded% recorded, %open% open"
+  links: "Linked accounts"
+  frozen: "Frozen"
+  frozen-yes: "yes"
+  frozen-no: "no"
+  # %score% %verdict% %samples%
+  score: "%score%/100 - %verdict% (%samples% blocks)"
+  score-not-measured: "not measured"
+  # The last recorded score once they have logged out: %score% %ago%
+  score-recorded: "%score%, last seen %ago%"
+  score-last-flagged: "last flagged %ago%"
+# The inbox title's filter: %player% %module%
+inbox-filter-all: "all"
+inbox-filter-player: "%player% - %module%"
 # /xwarden export - the whole case on one player, as a file in plugins/X-Warden/reports/.
 usage-export: "<gray>Usage: <white>/xwarden export <player> [days]</white>. Counted in DAYS here, not minutes: <white>7</white> and <white>7d</white> both mean a week. Thirty days if you do not say."
 export-working: "<gray>Writing the case file on <white>%player%</white>..."
@@ -241,6 +304,9 @@ addon-unload-failed: "<red>Could not unload <white>%addon%</white>. It may not b
 addon-unchanged: "<gray>Nothing to do - <white>%addon%</white> is already in that state, or is not installed."
 addon-usage: "<red>Try <white>/xwarden addons</white>, or <white>/xwarden addons enable|disable|unload <name></white>, or <white>/xwarden addons load <file></white>."
 status-footer: "<dark_gray>Run <white>/xwarden help</white> for what you can ask it."
+status-database-xprison: "X-Prison's"
+status-database-own: "its own (%type%)"
+status-economy-none: "none - economy checks are off"
 status:
   platform: "Platform"
   database: "Database"
@@ -426,6 +492,8 @@ help:
   - "<gray>/xwarden addons <dark_gray>- <white>what is running alongside Warden"
   - "<gray>/xwarden export <player> [days] <dark_gray>- <white>write the whole case to a file"
   - "<gray>/xwarden reload <dark_gray>- <white>reload the configuration"
+  - "<gray>/xwarden verify <code> <dark_gray>- <white>answer a verification prompt"
+  - "<gray>/xwarden help [page] <dark_gray>- <white>this list, a page at a time"
   - "<dark_gray>Only the commands your rank can run are listed."
   - "<dark_gray><strikethrough>                                        "
 

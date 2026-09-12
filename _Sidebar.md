@@ -1,6 +1,7 @@
 ### General
 * [Home](Home)
 * [Installation](Installation)
+* [Upgrading](Upgrading)
 * [Commands & Permissions](Commands-&-Permissions)
 * [Configuration](Configuration)
 * [Placeholders](Placeholders)

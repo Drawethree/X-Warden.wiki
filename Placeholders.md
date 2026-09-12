@@ -18,7 +18,7 @@ itself as `xwarden`.
 | `%xwarden_severity%` | how serious their last finding was, in words |
 | `%xwarden_links%` | how many accounts correlate with theirs |
 
-Valid module ids: `economy`, `integrity`, `automation`, `network`. An unknown id returns `0`.
+Valid module ids: `economy`, `integrity`, `automation`, `network`, `client`. An unknown id returns `0`.
 
 Every one of these is cached for a few seconds. A placeholder is resolved on the server thread, and a
 scoreboard asks for them far more often than any of them changes - read live, the ones backed by the

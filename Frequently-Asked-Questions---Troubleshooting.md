@@ -18,9 +18,9 @@ Three things, in order:
 4. **Have you quietened them yourself?** `/xwarden alerts` toggles your own alerts, and `status`
    says which way it is set.
 
-Note that violation levels are kept for as long as the server is up and are **not** persisted. A
-restart puts everybody back to zero, which is worth knowing if you run a check with a high
-`vl-threshold` on a server that restarts nightly.
+Violation levels survive a restart: they are written through on every change and restored before
+the modules start, less the decay the downtime is worth. `/xwarden vl <player>` shows where somebody
+stands right now.
 
 ### A duplicate was found but nobody was reported
 
@@ -28,12 +28,12 @@ Every holder of the item is exempt. X-Warden says so in your console rather than
 
 ### I duplicated an item and it was not detected
 
-Only items that carry an identity can be detected. Prison pickaxes always do; everything else has to
-be named in `custom-materials`, and **stamped by a sweep before you copy it**. See
-[Integrity](Integrity).
-
-Also check the copy is somewhere X-Warden looks: not on an offline player, not inside a shulker box,
-not in a chest in the world.
+Only unstackable items carry an identity, and an item is stamped the first time X-Warden sees it in
+a real container — so copy something that has already been in an inventory, not one just spawned
+with `/give`. Two copies also have to be readable at the same moment: an offline player's inventory
+and an unloaded chunk are looked at again when they can be, never inferred. Creative mode is
+ignored on purpose. And a plugin that stores items in its own storage is a blind spot until it
+registers a container source. See [Anti-Dupe](Anti-Dupe).
 
 ### A normal player is being flagged for automation
 
@@ -50,8 +50,9 @@ the pace and not the player. See [Automation](Automation).
 
 ### Does it work without X-Prison?
 
-Yes. Automation, duplicate detection and linked accounts all work standalone. The economy module needs
-X-Prison or Vault, and the full economy feature set needs X-Prison. See [Home](Home).
+Yes. Automation, duplicate detection and quarantine, cheat client detection, punishments, the
+vulnerability finder, `/xwarden sus` and linked accounts all work standalone. The economy module
+needs X-Prison or Vault, and the full economy feature set needs X-Prison. See [Home](Home).
 
 ### Does it support Folia?
 

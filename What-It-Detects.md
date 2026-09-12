@@ -8,7 +8,16 @@
   A macro adding random jitter inside a fixed cycle is still caught: the cycle repeats, and people do
   not repeat.
 - **Duplicated items — as proof, not suspicion.** The same item identity in two places at once has no
-  innocent explanation. Requires an item that carries an identity: see [Integrity](Integrity).
+  innocent explanation. Every unstackable item is stamped the first time it is seen in a real
+  container, and a duplicate is found the moment it appears and taken into quarantine. See
+  [Anti-Dupe](Anti-Dupe).
+- **The relog dupe, overstacked stacks, and operator-only contraband.** An item that vanished from
+  a container while its holder was gone and came back with them; a stack larger than the game can
+  make; an item only `/give` or creative mode could have produced, in ordinary hands. The first two
+  are reported, the third is quarantined. See [Anti-Dupe](Anti-Dupe#the-relog-dupe-overstacks-and-contraband).
+- **Cheat clients that answer for themselves.** A Java client that resolves a key only Meteor,
+  Wurst or LiquidBounce defines has said what it is; the brand and channels a client declares are
+  weaker and reported separately as a modded client. See [Client Detection](Client-Detection).
 - **Malformed money** (X-Prison only). `NaN`, infinities, negative credits and absurd magnitudes are
   refused at the boundary and reported as *defects in whatever produced them*, never as cheating.
 - **Multiplier stacking bugs** (X-Prison only), with the full stage-by-stage breakdown.
@@ -25,6 +34,9 @@
   movement macros. A sufficiently varied setup will get through.
 - **Alt accounts.** Behavioural, not just address-based, because a VPN defeats address matching
   alone. **There is no way to make this punish anybody, by design.**
+- **Wealth out of proportion to time online.** The carry review values what a player holds by your
+  own sell prices and weighs it against everybody else's hours; it is an alert and nothing more,
+  because a gift, a trade and a lucky crate all look the same to it.
 
 ## Not at all
 
@@ -38,13 +50,13 @@
 - **Anything that stacks.** An identity lives in the item's metadata, so a stamped stack would hand
   both halves the same identity the moment it was split - a duplicate nobody created. Only
   unstackable items are fingerprinted, which is also why notes and bombs cannot be covered.
-- **Items belonging to players who are offline.** A sweep reads the inventories and ender chests of
-  players who are *online*. Somebody who logs out is invisible until they come back.
-- **Items inside other items.** A shulker box is read as one item; what is inside it is not
-  enumerated.
-- **Chests, barrels and hoppers in the world.** Only players and registered `ContainerSource`s are
-  swept. A duplicate in a chest in a base is not seen.
-- **Duping inside storage that has not registered a `ContainerSource`.** Anything an addon holds is a
+- **Two copies that are never readable at the same moment.** An offline player's inventory and a
+  chest in an unloaded chunk cannot be looked at, so a conflict with one of them is remembered and
+  looked at again when the holder returns or the chunk loads — never inferred from the last
+  sighting, because an offline-inventory editor would make that a false positive. Two holders who
+  are never online together are therefore never confirmed against each other.
+- **Duping inside storage that has not registered a `ContainerSource`.** Chests, barrels, hoppers,
+  shulker boxes and bundles in the world are indexed; what a vault or backpack plugin holds is a
   blind spot until it registers one — see [Developer API](Developer-API). X-Prison Player Vaults
   ships with this integration built in.
 - **Currency notes and bombs.** Both stack, and neither carries an identity of its own in

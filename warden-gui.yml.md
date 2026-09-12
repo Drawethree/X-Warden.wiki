@@ -1,6 +1,9 @@
 ```yaml
 # =============================================================================
 #  X-Warden menus
+#
+#  This file, with every key explained, is also on the wiki:
+#  https://github.com/Drawethree/X-Warden/wiki/warden-gui.yml
 # =============================================================================
 #  Names and lore are MiniMessage. Item options on every entry:
 #
@@ -23,6 +26,10 @@
 #
 #  Slots are checked at startup. A collision or a slot past the end of the menu
 #  is named in the console.
+#
+#  A menu's text: block holds the lines it writes into lore itself - a ledger
+#  row, a reading, an empty-panel notice - with the placeholders each line can
+#  use named beside it. Every word staff see on a menu is in this file.
 # =============================================================================
 
 menus:
@@ -30,6 +37,13 @@ menus:
   hub:
     title: "<dark_red>Warden"
     rows: 3
+    text:
+      # One line per module: %module% %state%
+      module-line: "<gray>%module%: %state%"
+      module-running: "<green>running"
+      module-off: "<red>off"
+      # %preset%
+      preset-line: "<gray>Preset: <white>%preset%"
     items:
       filler:
         enabled: true
@@ -89,6 +103,14 @@ menus:
   inbox:
     title: "<dark_red>Warden <dark_gray>| <gray>Flags (%filter%)"
     rows: 6
+    text:
+      # What %resolved% becomes on a row: %by% %ago%
+      handled-by: "<green>handled by %by%, %ago%"
+      not-handled: "<gray>not handled yet"
+      # A reading that looks wrong: %label% %value% %verdict%
+      reading-line: "<gray>%label%: <white>%value% <dark_gray>(%verdict%)"
+      # A plain fact, shown when nothing looked wrong: %label% %value%
+      fact-line: "<gray>%label%: <white>%value%"
     # The checks that report again while somebody is still doing it raise a finding
     # every analysis window, so one macro miner is hundreds of rows and everybody
     # else drops off the end of the list. Repeats of the same check on the same
@@ -202,6 +224,44 @@ menus:
   report:
     title: "<dark_red>Warden <dark_gray>| <gray>%player%"
     rows: 6
+    text:
+      # What %score% and %session% read as when there is nothing to measure.
+      score-not-measured: "not measured"
+      session-none: "none"
+      # %score% while they are offline and only a recorded score is left: %ago%
+      score-last-seen: "last seen %ago%"
+      # One line per signal: %colour% %label% %bar% %verdict%, then the reading
+      # and what ordinary players read on it.
+      signal-line: "%colour%%label% <dark_gray>[%colour%%bar%<dark_gray>] %verdict%"
+      signal-observed: "  <gray>%observed%"
+      signal-typical: "  <dark_gray>people: %typical%"
+      automation-empty:
+        - "<gray>Not enough mining recorded to score yet."
+        - "<dark_gray>A score needs a few hundred blocks in one session."
+      # Above the last recorded score when they are not mining now: %ago%
+      automation-history-note: "<dark_gray>Not mining now. This is what was recorded %ago%."
+      # A recorded reading: %label% %verdict%, then %value%
+      history-reading: "<gray>%label% <dark_gray>- %verdict%"
+      history-value: "  <gray>%value%"
+      # One ledger row: %ago% %sign% %amount% %currency% %cause%
+      ledger-line: "<gray>%ago% <white>%sign%%amount% %currency% <dark_gray>(%cause%)"
+      ledger-empty: "<gray>No individual transactions in the last hour."
+      # One line per currency with a level: %currency% %level%
+      currency-level: "<gray>%currency%: <white>level %level%"
+      economy-click: "<yellow>Click for a currency-by-currency breakdown."
+      # One integrity finding: %ago% %check% %confidence%, then %summary%
+      integrity-line: "<gray>%ago% <white>%check% <dark_gray>(%confidence%%)"
+      integrity-summary: "  <dark_gray>%summary%"
+      integrity-empty: "<gray>No item integrity findings."
+      integrity-click: "<yellow>Click to see what was duplicated, and where."
+      # One linked account: %name% %confidence% %signals%
+      links-line: "<gray>%name% <dark_gray>- <white>%confidence%% <gray>(%signals%)"
+      links-empty: "<gray>No linked accounts above the confidence floor."
+      links-judgement: "<yellow>Staff judgement only. Warden never acts on this."
+      links-click: "<yellow>Click to open the linked accounts."
+      # One line per module on the flag history button: %module% %count%
+      flags-line: "<gray>%module%: <white>%count%"
+      flags-never: "<gray>Never flagged."
     items:
       filler:
         enabled: true
@@ -326,6 +386,29 @@ menus:
   evidence:
     title: "<dark_red>Evidence <dark_gray>| <gray>%check%"
     rows: 5
+    text:
+      # The first line of the summary: %colour% %symbol% %severity% %confidence%
+      summary-line: "%colour%%symbol% %severity% <dark_gray>(%confidence%% confident)"
+      # The summary sentence, wrapped: %line%
+      summary-text: "<gray>%line%"
+      no-evidence: "No evidence was recorded."
+      # %ago%
+      seen: "<gray>Seen <white>%ago%"
+      # %action%
+      did: "<gray>Warden did: <white>%action%"
+      # %by% %ago%
+      handled-by: "<green>Handled by %by% <dark_gray>%ago%"
+      readings-none: "<gray>No readings were recorded for this finding."
+      # A plain fact: %label% %value%
+      reading-fact: "<gray>%label%: <white>%value%"
+      # An interpreted reading: %colour% %label% %verdict%, then %value%, then
+      # what ordinary players read on it.
+      reading-line: "%colour%%label% <dark_gray>- %verdict%"
+      reading-value: "  <white>%value%"
+      reading-typical: "  <dark_gray>ordinary players: %typical%"
+      # What %resolved% reads as on the buttons: %by%
+      resolved-by: "handled by %by%"
+      resolved-not: "not handled yet"
     items:
       filler:
         enabled: true
@@ -534,6 +617,16 @@ menus:
   currency-detail:
     title: "<dark_red>Warden <dark_gray>| <gray>%currency%"
     rows: 5
+    text:
+      # One ledger row: %ago% %sign% %amount% %cause%
+      ledger-line: "<gray>%ago% <white>%sign%%amount% <dark_gray>(%cause%)"
+      ledger-empty: "<gray>Nothing moved in the last hour."
+      # One finding: %ago% %check% %confidence%
+      flag-line: "<gray>%ago% <white>%check% <dark_gray>(%confidence%%)"
+      flags-empty: "<gray>Nothing flagged against this currency."
+      # One check with a level: %check% %level%
+      level-line: "<gray>%check%: <white>%level%"
+      levels-empty: "<gray>No violation level against this currency."
     items:
       filler:
         enabled: true

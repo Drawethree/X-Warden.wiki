@@ -8,11 +8,14 @@ It is an [addon](Addons), not a plugin.
 ## Installing
 
 1. Drop `X-Warden-Dashboard.jar` into `plugins/X-Warden/addons/`.
-2. Start the server. It creates `plugins/X-Warden/addons/Dashboard/config.yml` and prints the address
-   it is listening on.
-3. Open `http://<your-server-ip>:8095` and sign in with `admin` / `changeme`.
-4. **Change that password immediately.** Until you do, and while the panel is reachable from outside,
-   it prints a warning on every startup.
+2. Start the server once. It creates `plugins/X-Warden/addons/Dashboard/config.yml` and **does not
+   start the panel**: the superuser password in that file is still `changeme`, and a panel that can
+   freeze players and reverse balances is not something to serve with a default password. The
+   console says so in a box.
+3. Set `superuser.password` to something only you know, then restart or `/xwarden reload`.
+4. Open `http://127.0.0.1:8095` from the machine itself — the panel binds to loopback by default,
+   so it is never exposed by accident — and sign in as `admin` with the password you chose. To reach
+   it from elsewhere, see [Exposing it safely](#exposing-it-safely).
 
 `/xwarden addons` lists it, and can stop or start it without a restart. The panel's own Addons page
 does the same for every addon — start, stop, unload and load, which is a whole
@@ -27,8 +30,8 @@ the server would stop, and the reply would never arrive. Use `/xwarden addons` i
 | Setting | Default | What it does |
 |---|---|---|
 | `port` | `8095` | Port the panel listens on. Not 8085 or 8090, which the X-Prison and X-PrivateMines panels take - a prison server may well be running both. If it is still occupied the panel names the port on startup rather than failing quietly. |
-| `host` | `""` | Interface to bind. Empty means every interface — see below. |
-| `superuser.username` / `.password` | `admin` / `changeme` | Created on first start, only while no accounts exist. Stored as a bcrypt hash. |
+| `host` | `127.0.0.1` | Interface to bind. Loopback by default; `""` is the same; `0.0.0.0` is every interface — see below. |
+| `superuser.username` / `.password` | `admin` / `changeme` | Created on first start, only while no accounts exist, and stored as a bcrypt hash. **The panel refuses to start while the password is still `changeme`.** |
 | `jwt.secret` | `""` | Leave blank; a random secret is generated on first start and written back. |
 | `jwt.expiry-hours` | `24` | How long a sign-in lasts. |
 | `cors.allowed-origins` | `"*"` | Restrict to your panel's domain if you serve it from one. |

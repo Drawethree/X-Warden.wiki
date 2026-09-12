@@ -33,7 +33,12 @@ that are not along with the reason. It never runs a check on data it does not ha
 | | Standalone | With Vault | With X-Prison |
 |---|:--:|:--:|:--:|
 | Mining automation detection | ● | ● | ● |
-| Duplicate item proof | ●¹ | ●¹ | ● |
+| Duplicate item proof, live, with quarantine | ●¹ | ●¹ | ● |
+| Relog dupe, overstacks, contraband, carry review | ● | ● | ● |
+| Cheat client detection | ● | ● | ● |
+| Punishment presets with ladders | ● | ● | ● |
+| Plugin vulnerability finder | ● | ● | ● |
+| Other anticheats' flags in one inbox | ● | ● | ● |
 | Linked account reports | ● | ● | ● |
 | Transaction ledger | | ● | ● |
 | Balance velocity, lifetime spike | | ●² | ● |
@@ -44,10 +49,9 @@ that are not along with the reason. It never runs a check on data it does not ha
 | Economy invariant guard | | | ● |
 | Sell price sanity check | | | ●³ |
 
-**¹** A prison pickaxe carries an identity of its own, which X-Warden reads. Nothing else does, so on
-any other server you must name the item classes worth protecting in `custom-materials` first — until
-you do, duplicate detection has nothing to watch, and X-Warden says so in your console. Only
-**unstackable** items can be fingerprinted; see [Integrity](Integrity) for why.
+**¹** Every unstackable item is stamped the first time X-Warden sees it in a real container, on any
+server. Beside X-Prison a prison pickaxe's own identity is read instead of adding one. Only
+**unstackable** items can be fingerprinted; see [Anti-Dupe](Anti-Dupe) for why.
 
 **²** Through Vault these are **coarse**. Vault publishes no events, so X-Warden polls balances and
 attributes the whole change since the last poll to mining if the player broke a block in that window,
@@ -103,7 +107,7 @@ held back behind statistics.
 
 ## In a browser, if you want it
 
-Everything above is in the game by default — a chest menu and twenty `/xwarden` subcommands, and
+Everything above is in the game by default — a chest menu and thirty-one `/xwarden` subcommands, and
 nothing else to run. If you would rather read it in a browser, the
 **[Dashboard](Dashboard)** is an [addon](Addons) that serves the same thing on a port: findings and
 their evidence, player reports, the ledger, duplicates, links and mining scores, plus a live feed and

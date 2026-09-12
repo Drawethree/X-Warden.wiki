@@ -1,12 +1,23 @@
 # Configuration
 
-Three files in `plugins/X-Warden/`, all reloadable with `/xwarden reload`.
+Seven files in `plugins/X-Warden/`, all reloadable with `/xwarden reload`. Every one of them is
+reproduced on this wiki, comments and all, and every header links back here.
 
 | File | What it holds |
 |---|---|
 | [`warden.yml`](warden.yml) | modules, checks, thresholds, actions, storage, alerts, webhook |
-| [`warden-gui.yml`](warden-gui.yml) | every staff menu — items, slots, materials, lore |
-| [`warden-messages.yml`](warden-messages.yml) | every line staff or players see, including the guidance text |
+| [`warden-gui.yml`](warden-gui.yml) | every staff menu — items, slots, materials, lore, and the `text:` lines each menu writes itself |
+| [`warden-messages.yml`](warden-messages.yml) | every line staff or players see, including the guidance text and the words a reading is shown with |
+| [`warden-punishments.yml`](warden-punishments.yml) | the punishment presets and their ladders — see [Punishments](Punishments) |
+| [`client-signatures.yml`](client-signatures.yml) | what marks a client as a cheat, a mod or harmless — see [Client Detection](Client-Detection) |
+| [`vulnerabilities.yml`](vulnerabilities.yml) | plugin versions with a known exploit — see [Plugin Vulnerabilities](Plugin-Vulnerabilities) |
+| [`anticheats.yml`](anticheats.yml) | the other anticheats `/xwarden sus` listens to — see [External Anticheats](External-Anticheats) |
+
+Every word staff or players see is in one of these files. The menus keep their lore lines under a
+`text:` block per menu, with the placeholders each line can use named beside it; the verdict words
+(`machine-like`, `unusual`, `borderline`, `normal`), their colours, the score bands and what stands
+in for a name X-Warden never learned are under `verdict`, `verdict-colour`, `composite-verdict` and
+`signal-colour` in `warden-messages.yml`.
 
 Each links to the shipped file in full, so you can read a setting and its notes without opening the
 jar.
@@ -46,12 +57,13 @@ Three more presets are sold separately. Each is one file: drop it into `presets/
 
 | Pack | For |
 |---|---|
-| **OP Prison** (`op-prison`) | big numbers, maxed pickaxes breaking a block every tick, a full server. Tuned so a prestige jump, a gang pooling money and a two-hour silent grind are not what gets reported: the multiplier ceiling sits at a hundred million, income-per-block tolerates three times the median, a lifetime spike has to be five times everything earned before, the peer checks want thirty people measured, and the composite asks for 70 held over four windows |
-| **Casual Prison** (`casual-prison`) | human-speed mining, multipliers in the tens, twenty people online is a good night. The peer checks work with twelve people measured, the anomaly window is twenty minutes to match slower mines, income-per-block tolerates 60% over the median, and a rank-up that doubles income is not a spike |
-| **Economy Server** (`economy-server`) | survival, skyblock, factions, towns — money and no prison, on X-Warden alone or beside Vault. Income comes from a shop, a job or a farm rather than a pickaxe, so income-per-block tolerates five times the median, a lifetime spike has to be three times everything earned before (a hoard cashed in is honest), the anomaly window is thirty minutes because money moves in lumps, and the peer checks work with ten people measured. The 1x1 strip-mining tunnel is the ordinary case, so the camera carries less of the mining score and timing more. It also names the items worth duplicating on a survival server — elytra, tridents, maces, totems, netherite gear — so duplicate detection has something to watch without a prison pickaxe |
+| **OP Prison** (`op-prison`) | big numbers, maxed pickaxes breaking a block every tick, a full server. Tuned so a prestige jump, a gang pooling money and a two-hour silent grind are not what gets reported: a far higher multiplier ceiling, wider income tolerances, a bigger crowd before the peer checks speak, and a composite score that has to hold longer before it is reported |
+| **Casual Prison** (`casual-prison`) | human-speed mining, multipliers in the tens, twenty people online is a good night. The peer checks work with a smaller crowd, the anomaly window is longer to match slower mines, income tolerances are tighter than OP, and a rank-up that doubles income is not a spike |
+| **Economy Server** (`economy-server`) | survival, skyblock, factions, towns — money and no prison, on X-Warden alone or beside Vault. Income comes from a shop, a job or a farm rather than a pickaxe, so income-per-block and the lifetime spike are far more tolerant (a hoard cashed in is honest), the anomaly window is longer because money moves in lumps, and the peer checks work with a small crowd. The 1x1 strip-mining tunnel is the ordinary case, so the camera carries less of the mining score and timing more |
 
-Both are held to the same rules as the free ones — thresholds only, never an action — and the same
-build guard proves every check in them can reach its alert.
+All three are held to the same rules as the free ones — thresholds only, never an action — and the
+same build guard proves every check in them can reach its alert. Every value in each pack carries a
+comment saying why it is what it is.
 
 ### What `sensitivity` does
 
@@ -64,10 +76,12 @@ to divide by it, which made `lenient` flag the composite sooner than `balanced`.
 
 ## How X-Warden writes to your file
 
-Three things change `warden.yml` without you opening it: `/xwarden preset`, applying a
-[calibration](Calibration), and the [dashboard](Dashboard)'s settings page.
+Four things change `warden.yml` without you opening it: `/xwarden preset`, applying a
+[calibration](Calibration), the [dashboard](Dashboard)'s settings page, and an [upgrade](Upgrading).
 
-All three **change the one line the setting lives on and leave every other byte alone**. Most of this
+All four **change the one line the setting lives on and leave every other byte alone** — an upgrade
+adds each new key as a block with its comment at the end of its section, and writes
+`config-version` so its one-off corrections run once. Most of this
 file is the comments explaining what a false positive on each check looks like, and they are the part
 worth keeping. The first change of each session copies the file into `plugins/X-Warden/backups/`
 first.
@@ -133,7 +147,7 @@ to be setting the pace rather than the player. See [Automation](Automation).
 
 ## Reloading
 
-`/xwarden reload` re-reads all three files and restarts the modules. **A reload can fail**: if a file
+`/xwarden reload` re-reads all seven files and restarts the modules. **A reload can fail**: if a file
 will not parse, X-Warden says so and keeps the settings already in force rather than silently
 reverting everything to defaults.
 
@@ -151,7 +165,7 @@ rather than to the payout.
 
 ```yaml
 storage:
-  type: auto        # auto | h2 | mysql
+  type: h2          # h2 | mysql | auto
   file: warden      # -> plugins/X-Warden/warden.mv.db
   mysql:
     host: localhost
@@ -161,8 +175,14 @@ storage:
     password: ""
 ```
 
-`auto` uses X-Prison's database when the core is installed, which keeps one database to back up
-instead of two, and its own H2 file otherwise.
+`h2`, the default, keeps X-Warden's data in its own file, so it is yours to back up or move on its
+own and X-Warden never writes into another plugin's tables. `auto` uses X-Prison's database when
+the core is installed, which keeps one database to back up instead of two, and its own H2 file
+otherwise. A file from 1.0.0 that says `auto` keeps saying it; see [Upgrading](Upgrading).
+
+`mysql` needs **one server per database**: ids are handed out in memory from the highest one seen at
+start, so two servers sharing a schema would refuse each other's rows. Indexes are created on the
+first start and the second start is silent about them.
 
 ## Alerts
 
@@ -314,3 +334,31 @@ real numbers in it.
 
 The interval is a floor of 15 minutes and is measured from when the plugin started, so the first one
 lands an interval after startup rather than shortly after.
+
+### Punishments and vulnerabilities on Discord
+
+Two more embeds share the webhook, each its own block under `webhook:` with a title, a description
+and a colour, and each switched off with `enabled: false`:
+
+```yaml
+webhook:
+  punishments:
+    enabled: true
+    title: "Punishment: %punishment%"
+    description: "**Player:** %player%\n**By:** %staff%\n**Reason:** %reason%\n**Preset:** %preset% (step %step%)"
+    colour: 10181046
+  vulnerabilities:
+    enabled: true
+    title: "Vulnerable plugin: %plugin% %version%"
+    description: "**%title%**\nSeverity: %severity%\nFixed in: %fixed%\n%source%"
+    colour: 15105570
+```
+
+A punishment posts once per punishment staff apply (or a check applies through a preset), with
+`%player%`, `%uuid%`, `%punishment%`, `%type%`, `%duration%`, `%reason%`, `%staff%`, `%preset%`,
+`%step%`, `%id%` and `%finding%`. A vulnerability posts once per start for every installed plugin
+whose version is listed, with `%plugin%`, `%version%`, `%title%`, `%severity%`, `%fixed%` and
+`%source%`. Both show the player's head where there is a player.
+
+If Discord answers with a rate limit, X-Warden says so in the console — the url is fine and posting
+resumes on its own; raise `min-action` or switch the digest on if it keeps happening.

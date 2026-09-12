@@ -7,17 +7,22 @@ you never compile against the plugin itself:
 
 ```xml
 <repository>
-    <id>jitpack.io</id>
-    <url>https://jitpack.io</url>
+    <id>drawethree</id>
+    <url>https://repo.drawethree.dev/releases</url>
 </repository>
 
 <dependency>
-    <groupId>com.github.drawethree</groupId>
+    <groupId>dev.drawethree.xwarden</groupId>
     <artifactId>X-WardenAPI</artifactId>
-    <version>LATEST</version>
+    <version>1.1.0</version>
     <scope>provided</scope>
 </dependency>
 ```
+
+Gradle: `compileOnly 'dev.drawethree.xwarden:X-WardenAPI:1.1.0'` from the same repository. Pin a
+real version; Maven 3 does not resolve `LATEST`. Sources and javadoc jars are published beside every
+release, and the javadoc is browsable at [javadocs.drawethree.dev/x-warden](https://javadocs.drawethree.dev/x-warden/).
+The artifact is MIT-licensed, so anything open or closed may link against it.
 
 Always `provided`. X-Warden supplies these classes at runtime; shading them into your own jar puts a
 second copy on the server and the two will not be the same class.
@@ -51,7 +56,7 @@ instead, if you would rather fail loudly.
 **Register your check ids first.** Warden resolves a check id against a fixed list, so anything it
 does not recognise is treated as switched off and the report is discarded. Call `registerCheck` once
 on enable, before your first `report`. It returns `false` if the module id is not one of Warden's own
-— `economy`, `integrity`, `automation` or `network`.
+— `economy`, `integrity`, `automation`, `network` or `client`.
 
 A registered check picks up whatever the owner has written under
 `modules.<module>.checks.<check>` in `warden.yml`, and Warden's ordinary defaults where they have
@@ -67,13 +72,20 @@ A report is also discarded when the player holds a bypass permission, or when an
 
 ## Events
 
-Warden fires three Bukkit events, so you do not have to poll.
+Warden fires seven Bukkit events, so you do not have to poll.
 
 | Event | When | Cancellable |
 |---|---|:--:|
 | `WardenViolationEvent` | a check has decided to report somebody, before anything is stored or acted on | **yes** |
 | `WardenViolationRecordedEvent` | the same finding, once it has been stored and acted on | no |
-| `WardenFlagResolvedEvent` | a staff member marked one finding as handled | no |
+| `WardenFlagResolvedEvent` | a staff member marked one finding as handled, or X-Warden withdrew one of its own | no |
+| `WardenPunishmentApplyEvent` | a punishment is about to be recorded and applied *(1.1.0)* | **yes** |
+| `WardenPunishmentEvent` | a punishment was applied or lifted *(1.1.0)* | no |
+| `WardenQuarantineEvent` | an item was taken out of play or handed back *(1.1.0)* | no |
+| `WardenClientVerdictEvent` | the join sequence concluded what client a player uses *(1.1.0)* | no |
+
+The first three may fire off the server thread; the four from 1.1.0 fire on it. Each event's
+Javadoc says which.
 
 **Use `WardenViolationRecordedEvent` if you are showing findings to a person.** The first event fires
 before anything is written, precisely so it can be vetoed — which means it carries no id, no
@@ -110,19 +122,23 @@ List<Violation> recent = warden.getRecentViolations(uuid, 10);
 boolean trusted = warden.isTrusted(uuid, "integrity");
 ```
 
-Everything else is behind nine area APIs:
+Everything else is behind ten area APIs:
 
 | | For |
 |---|---|
 | `getFlagsApi()` | findings — paged, filtered, grouped, resolved |
 | `getLedgerApi()` | transactions, mining income, lifetime totals |
 | `getEconomyApi()` | currencies, balances, multiplier audits, rollback |
-| `getIntegrityApi()` | fingerprints, sightings, circulation, sweeps |
+| `getIntegrityApi()` | fingerprints, sightings, the live index, quarantine, sweeps, container sources |
 | `getNetworkApi()` | linked accounts and sessions |
 | `getAutomationApi()` | scores, signals, calibration, verification challenges |
 | `getModulesApi()` | modules, per-check settings, and whether a check can actually fire |
-| `getStaffApi()` | server status, freeze, watch, player snapshots |
+| `getClientApi()` | the client each player joined with and what X-Warden concluded *(1.1.0)* |
+| `getStaffApi()` | server status, freeze, watch, player snapshots, punishments, notes, vulnerability matches |
 | `getConfigApi()` | reading and changing the configuration |
+
+The instance is also registered with Bukkit's `ServicesManager` under `XWardenAPI.class`, for
+anything that resolves its integrations that way. Every method carries `@since` in its Javadoc.
 
 ```java
 FlagPage page = warden.getFlagsApi().page(
@@ -224,11 +240,12 @@ if (warden.apiVersion() >= 2) {
 }
 ```
 
-| Version | Added |
-|---|---|
-| 1 | the nine area APIs, `apiVersion()`, the addon contract, the addon registry methods |
-| 2 | `unloadAddon(String)` |
-| 3 | `addonFileNames()` |
+| Version | X-Warden | Added |
+|---|---|---|
+| 1 | 1.0.0 | the area APIs, `apiVersion()`, the addon contract, the addon registry methods |
+| 2 | 1.0.0 | `unloadAddon(String)` |
+| 3 | 1.1.0 | `addonFileNames()` |
+| 4 | 1.1.0 | `getClientApi()`, punishments, quarantine, live sightings, `WardenAction.PUNISH`, the four 1.1.0 events |
 
 ## Managing addons
 
