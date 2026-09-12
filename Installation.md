@@ -53,17 +53,18 @@ a pairing an earlier version shipped broken.
 The banner is the whole install report. A healthy start on a server with X-Prison looks like this:
 
 ```
-X-Prison found. Using its text renderer and pickaxe identity, and watching its currency events directly.
 Storing Warden's data separately from X-Prison, because storage.type is h2 rather than auto.
+X-Prison found. Using its text renderer and pickaxe identity, and watching its currency events directly.
 Running on X-Prison, storing data in its own database.
+Economy data comes from X-Prison.
+Sell prices look sane.
 Module economy enabled.
-Module integrity enabled.
 Every unstackable item carries an identity; duplicates are found as they move and the copy is quarantined.
+Module integrity enabled.
 Module automation enabled.
 Module network enabled.
+Client detection: 6 probe signatures, probe on.
 Module client enabled.
-Client detection: 3 probe signatures, probe on.
-No installed plugin matches a known vulnerability (9 entries checked).
 
 X-Warden v1.1.0 enabled
  │ Platform  X-Prison
@@ -72,8 +73,14 @@ X-Warden v1.1.0 enabled
  │ Modules   5/5
  │ Preset    balanced
  │ Config    plugins\X-Warden
- │ Startup   412ms
+ │ Startup   2655ms
  └ Start with /xwarden
+```
+
+A few seconds later, once the other plugins have finished loading:
+
+```
+No installed plugin matches a known vulnerability (9 entries checked).
 ```
 
 Lines worth acting on if you see them:
