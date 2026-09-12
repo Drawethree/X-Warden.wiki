@@ -28,8 +28,9 @@ The headline features, then everything else that arrived since 1.0.0. Already on
 - **A plugin vulnerability finder.** Installed plugins are checked against `vulnerabilities.yml` on
   every start; a version with a known dupe or money exploit is named in the console, in
   `/xwarden status` and on Discord, with the source link behind the claim. The list ships with
-  entries for X-Prison, EssentialsX, QuickShop-Hikari, Towny and BentoBox, each resting on the
-  developer's own release notes. See [Plugin Vulnerabilities](Plugin-Vulnerabilities).
+  33 entries across 21 plugins - X-Prison, EssentialsX, QuickShop-Hikari, Towny, BentoBox and the
+  trade, auction, ender chest, grave, crate and skyblock plugins that had a dupe on record - each
+  resting on the developer's own release notes. See [Plugin Vulnerabilities](Plugin-Vulnerabilities).
 - **One place for every anticheat.** `/xwarden sus` lists what Grim, Vulcan, Matrix or Spartan
   flagged a player for, beside X-Warden's own findings. X-Warden never acts on another anticheat's
   flag. See [External Anticheats](External-Anticheats).

@@ -80,7 +80,7 @@ X-Warden v1.1.0 enabled
 A few seconds later, once the other plugins have finished loading:
 
 ```
-No installed plugin matches a known vulnerability (9 entries checked).
+No installed plugin matches a known vulnerability (33 entries checked).
 ```
 
 Lines worth acting on if you see them:
