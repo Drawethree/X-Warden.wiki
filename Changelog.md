@@ -9,12 +9,17 @@ The headline features, then everything else that arrived since 1.0.0. Already on
   X-Warden sees it in a real container — a player's inventory, an ender chest, a chest, a hopper, a
   shulker box's contents — and the same identity in two places at once is caught the moment it
   happens, not at the next sweep. The copy that should not exist is taken into quarantine, stored
-  in full, never deleted, and handed back with a click or `/xwarden quarantine restore`. Two holders
-  of one identity look exactly like a dupe handed to a friend and are treated as one; the third
-  holder is what tells a kit, shop or crate template apart, at which point the earlier findings are
-  withdrawn, the copy is handed straight back, and `/xwarden unstamp` fixes the template for good.
-  The relog dupe, overstacked stacks and operator-only contraband are caught too, and a carry review
-  flags wealth out of proportion to time online. See [Anti-Dupe](Anti-Dupe).
+  in full, never deleted, and handed back with a click or `/xwarden quarantine restore` - a prison
+  pickaxe comes back with a fresh identity too. Two holders of one identity look exactly like a
+  dupe handed to a friend and are treated as one; a third makes it look like a kit, shop or crate
+  template, and also like a duper selling copies, so X-Warden pauses on that identity and asks:
+  `/xwarden template confirm` withdraws the findings, hands the copies back and ignores it for good
+  (then `/xwarden unstamp` fixes the template), `reject` keeps treating it as a dupe. Linked accounts
+  count as one holder. A conflict waiting on an offline player or an unloaded chunk survives a
+  restart; a copy in a chunk nobody is near is waited on, not written off; cancelled inventory
+  events and commands are read too, so a kit item is stamped the moment it arrives. The relog
+  dupe, overstacked stacks and operator-only contraband are caught too, and a carry review flags
+  wealth out of proportion to time online. See [Anti-Dupe](Anti-Dupe).
 - **A punishment system with escalating presets.** `/xwarden punish`, a button on every player
   report and evidence screen, and `warden-punishments.yml`: named ladders for ban, IP-ban, mute,
   IP-mute, warn and kick, with full history and staff notes. It runs your ban plugin's commands
