@@ -29,6 +29,7 @@ Aliases: `/xwarden`, `/warden`, `/wd`.
 | `/xwarden note <player> <text>` | `+ xwarden.note` | write a staff note on a player |
 | `/xwarden quarantine [player \| restore <id>]` | `+ xwarden.quarantine` | items X-Warden took out of play; restore one |
 | `/xwarden unstamp` | `+ xwarden.quarantine` | strip Warden's identity off a kit/shop/crate template in your hand |
+| `/xwarden template [list \| confirm <uid> \| reject <uid> \| forget <uid>]` | `+ xwarden.quarantine` | identities seen in enough hands to look like a template: give the verdict, or take one back |
 | `/xwarden vulns` | `xwarden.admin` | installed plugins with known dupes (see [Plugin Vulnerabilities](Plugin-Vulnerabilities)) |
 | `/xwarden sus <player>` | `xwarden.admin` | what other anticheats flagged them for (see [External Anticheats](External-Anticheats)) |
 | `/xwarden export <player> [days]` | `+ xwarden.export` | write the whole case to a file |
@@ -74,7 +75,7 @@ verification challenge, and a frozen player can still run it.
 | `xwarden.punish.lift` | op | lift a punishment early |
 | `xwarden.history` | op | read a player's punishment history and staff notes |
 | `xwarden.note` | op | write a staff note on a player |
-| `xwarden.quarantine` | op | list and restore items X-Warden took out of play; `/xwarden unstamp` |
+| `xwarden.quarantine` | op | list and restore items X-Warden took out of play; `/xwarden unstamp` and `/xwarden template` |
 | `xwarden.bypass` | **false** | exempt from every check |
 | `xwarden.bypass.<module>` | **false** | exempt from one module: `economy`, `integrity`, `automation`, `network`, `client` — the last for staff testing a modded client |
 

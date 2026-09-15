@@ -670,10 +670,14 @@ modules:
       # reward that was saved from an item that already carried an identity
       # hands every buyer the same one. The first two buyers look exactly like
       # a dupe handed to a friend and are treated as one: both are flagged and
-      # the second copy is quarantined. The third buyer is what tells the two
-      # apart, so at that point Warden reports a template rather than a dupe,
-      # withdraws those findings, hands the copy back, and names the fix: hold
-      # the item, run /xwarden unstamp, and save the template again.
+      # the second copy is quarantined. The third buyer is what makes it look
+      # like a template - and also what a duper selling copies looks like, so
+      # Warden does not decide. It stops flagging and taking for that identity,
+      # tells staff, and waits: /xwarden template confirm withdraws the findings,
+      # hands the copies back and ignores the identity for good (then hold the
+      # item, run /xwarden unstamp, and save the template again); /xwarden
+      # template reject keeps treating it as a duplicate. Holders the linked
+      # accounts module has tied together count as one person here.
       all-unstackable: true
       # Materials never to stamp, whatever the setting above says. Items that
       # some other plugin rewrites on every use belong here.
@@ -697,13 +701,15 @@ modules:
 
     # The live index: where every identity was last seen, kept in memory and
     # updated as items move. This is what finds a duplicate the moment it
-    # appears rather than at the next sweep.
+    # appears rather than at the next sweep. Off, items are only read at the
+    # sweep, and a duplicate found there is still confirmed, reported and
+    # quarantined the same way - just up to scan.interval-minutes later.
     live:
       enabled: true
       # How many identities the index remembers. About 230 bytes each; 250,000
       # is the busiest server anybody has run this on with room to spare. When
-      # it is full the oldest entries are dropped and the console says so once
-      # an hour.
+      # it is full the oldest entries are dropped, checked every five minutes,
+      # and the console says so once an hour.
       max-entries: 250000
       # How many inventories are read per tick after items have moved. Reading
       # is cheap; this only caps a burst.
@@ -718,18 +724,19 @@ modules:
       # /xwarden quarantine restore <id>, or from the player's report. Nothing is
       # ever deleted: the item is stored in full and also written to Warden's log.
       enabled: true
-      # One identity seen in this many different players' hands is a template
-      # (see all-unstackable above), not a dupe. Whatever was taken from the
-      # holders before this one is handed back and their findings withdrawn.
+      # One identity seen in this many different people's hands stops being
+      # acted on and is put to staff (see all-unstackable above). Never below
+      # 3: at 2, any item handed to a friend would pause the check on it.
       template-holders: 3
       # Restored items are kept in the record this long. Items nobody has
       # restored are kept for ever.
       retention-days: 90
 
     # The relog dupe: leave with a container open at the moment its contents are
-    # being saved, come back holding what the container still holds. Warden
-    # closes the container as the player leaves so its plugin saves it first,
-    # and counts how often somebody leaves that way.
+    # being saved, come back holding what the container still holds. The server
+    # closes the container as the player leaves, so the plugin that owns it
+    # saves first; Warden counts how often somebody leaves that way, and closes
+    # it itself on a server build that does not.
     relog-guard:
       close-on-quit: true
       window-seconds: 60
