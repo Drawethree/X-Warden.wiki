@@ -3,7 +3,7 @@
 A web panel for X-Warden. It runs inside your server — there is nothing else to host — and gives you
 the whole of what X-Warden knows from a browser.
 
-It is an [addon](Addons), not a plugin.
+It is an [addon](Addons), not a plugin. Requires X-Warden 1.1.0 or newer; on an older one it says so and does not start.
 
 ## Installing
 
@@ -93,20 +93,47 @@ the panel is recorded in the audit log.
 
 ### Permissions
 
-Granted individually to staff accounts. The ones worth thinking about:
+Granted individually to staff accounts. Reading a page never implies acting on it: the ones that
+change something are their own grants.
 
 | | |
 |---|---|
 | `FLAGS_MANAGE` | mark findings handled |
-| `FREEZE` | hold a player still |
+| `FREEZE` / `WATCH` | hold a player still; watch their payouts live |
+| `PUNISH` | apply a punishment preset, and lift one. The one grant that reaches outside X-Warden - a ban is a ban |
+| `NOTES` | write a staff note on a player |
+| `PLAYERS_MANAGE` | clear violation levels, re-read a client, force a payout audit |
 | `ROLLBACK_APPLY` | reverse balances. Previewing needs only `ECONOMY_VIEW` — working out what a reversal would do changes nothing, and refusing it would push staff into applying blind |
 | `INTEGRITY_SCAN` | start a sweep of every inventory on the server |
-| `SETTINGS_MANAGE` / `MODULES_MANAGE` | change `warden.yml` |
+| `INTEGRITY_MANAGE` | hand a quarantined item back; confirm, reject or forget a template |
+| `AUTOMATION_CALIBRATE` | run calibration, apply baselines, send a player a challenge |
+| `SETTINGS_MANAGE` / `MODULES_MANAGE` | change the configuration files, switch modules and checks, change the preset |
+| `VULNERABILITIES_VIEW` | read which installed plugins have a known bug - it names plugins and versions |
 | `LOGS_VIEW` | read X-Warden's log, which carries player names and file paths |
 | `AUDIT_LOG` | read what other staff have done here |
 
 There is no permission for acting on linked accounts, because there is no action to grant. See
 [Linked Accounts](Linked-Accounts).
+
+## What it shows
+
+| Page | |
+|---|---|
+| Overview | server state, the economy's capabilities, a live feed, and anything that needs attention: checks that can never fire, vulnerable plugins, nobody hearing alerts |
+| Findings | grouped per player and check, one row per ongoing problem; evidence with every reading next to what normal looks like |
+| Players | everyone X-Warden has written down, with online, frozen and watched filters |
+| Player report | four tabs. **Summary**: automation signals, findings, violation levels per check, linked accounts. **Money**: the last hour's ledger, where one payout came from stage by stage, mining income by hour, rollback. **Enforcement**: punishments with lift, staff notes, quarantined copies with hand-back, what other anticheats said. **Client & sessions**: the brand, channels, probe result and verdict, and recent sessions |
+| Automation | live scores with their signals, the challenge, calibration |
+| Item integrity | duplicates and where each copy sits; quarantine; templates waiting for a verdict, with confirm, reject and forget |
+| Linked accounts | correlated pairs with the named signals. No action, by design |
+| Economy | recent transactions, top earners, rollback for any player |
+| Clients | what everyone online joined with and what X-Warden concluded |
+| Modules / Checks / Settings | what each check does, whether it can reach its action, and all seven configuration files edited a line at a time |
+| Vulnerabilities | installed plugins with a known bug, matched by version, with the source |
+| Addons / Logs / Audit log | start, stop, load and unload addons; X-Warden's log files including the archive; what people did here |
+
+Three commands stay in game: `/xwarden alerts` is a per-staff chat toggle, `/xwarden unstamp`
+needs the item in hand, and `/xwarden webhook` posts a sample to Discord.
 
 ## Editing the configuration
 
@@ -120,8 +147,9 @@ Every setting shows which of the three layers answered for it: **your file**, **
 bundled default defers to the preset, so writing the default back is *not* the same as resetting it.
 The panel flags those, and tells you what the value actually reads as after the write.
 
-Lists and nested blocks stay read-only. Edit those in `warden.yml` directly and run
-`/xwarden reload`.
+Lists and nested blocks stay read-only. Edit those in the file directly and reload; the Settings page
+can show any of the seven files whole for exactly that. A change to a file other than `warden.yml`
+takes effect on the next reload.
 
 ## Rollback
 
@@ -136,7 +164,9 @@ not pretend otherwise.
 
 ## What it will not do
 
-- **It never recommends a punishment.** Guidance says what to investigate; you decide what to do.
+- **It never recommends a punishment.** Guidance says what to investigate; you pick the preset,
+  and the ladder decides the step. A template verdict is yours too: the panel shows what is paused
+  and never decides.
 - **It never shows a reading without what normal looks like.** "0.4% variation" means nothing on its
   own.
 - **An absent automation score is not a zero.** It means too little mining has been recorded to say

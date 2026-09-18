@@ -14,12 +14,12 @@ you never compile against the plugin itself:
 <dependency>
     <groupId>dev.drawethree.xwarden</groupId>
     <artifactId>X-WardenAPI</artifactId>
-    <version>1.1.0</version>
+    <version>1.1.1</version>
     <scope>provided</scope>
 </dependency>
 ```
 
-Gradle: `compileOnly 'dev.drawethree.xwarden:X-WardenAPI:1.1.0'` from the same repository. Pin a
+Gradle: `compileOnly 'dev.drawethree.xwarden:X-WardenAPI:1.1.1'` from the same repository. Pin a
 real version; Maven 3 does not resolve `LATEST`. Sources and javadoc jars are published beside every
 release, and the javadoc is browsable at [javadocs.drawethree.dev/x-warden](https://javadocs.drawethree.dev/x-warden/).
 The artifact is MIT-licensed, so anything open or closed may link against it.
@@ -246,6 +246,7 @@ if (warden.apiVersion() >= 2) {
 | 2 | 1.0.0 | `unloadAddon(String)` |
 | 3 | 1.1.0 | `addonFileNames()` |
 | 4 | 1.1.0 | `getClientApi()`, punishments, quarantine, live sightings, `WardenAction.PUNISH`, the four 1.1.0 events |
+| 5 | 1.1.0 | `confirmTemplate`, `rejectTemplate`, `forgetTemplate` and `FingerprintRecord.STATUS_SUSPECTED` on the integrity API; `Target.PUNISHMENTS`, `CLIENT_SIGNATURES`, `VULNERABILITIES` and `ANTICHEATS` on the config API |
 
 ## Managing addons
 
